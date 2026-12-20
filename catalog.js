@@ -1,5 +1,56 @@
 window.TUTORIALS = [
   {
+    "slug": "earth",
+    "title": "How Earth was made",
+    "category": "Space & Earth",
+    "minutes": 3,
+    "description": "Spin a cloud of stardust into a solar system. Follow Earth through the birth of the Moon, five mass extinctions and the drift of continents.",
+    "keywords": [
+      "sun",
+      "space",
+      "solar system",
+      "dinosaurs",
+      "asteroid",
+      "tectonic plates",
+      "geology",
+      "planets",
+      "Pangaea"
+    ],
+    "chapters": [
+      {
+        "title": "Before the Sun",
+        "hash": "stop-0"
+      },
+      {
+        "title": "Our baby Sun",
+        "hash": "stop-3"
+      },
+      {
+        "title": "Meet the Moon",
+        "hash": "stop-6"
+      },
+      {
+        "title": "Oxygen changes the sky",
+        "hash": "stop-9"
+      },
+      {
+        "title": "The five extinctions",
+        "hash": "stop-12"
+      },
+      {
+        "title": "Pangaea starts to split",
+        "hash": "stop-15"
+      },
+      {
+        "title": "Tectonic plates today",
+        "hash": "stop-18"
+      }
+    ],
+    "images": [
+      "cover.jpg"
+    ]
+  },
+  {
     "slug": "pokepress",
     "title": "How Pokémon cards are made",
     "category": "Manufacturing",
