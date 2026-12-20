@@ -182,7 +182,7 @@ function sphere(D){
  const viewKey=[angle,tilt,t,isMoon,showPlates,!!maps[18],!!maps.cloud,floor(clock*1.7)].join('/');
  if(viewKey===lastView){g.drawImage(ctx.canvas,cx-size,cy-size,size*2,size*2);return}
  lastView=viewKey;
- const ct=cos(tilt),st=sin(tilt),offset=angle*W/tau,air=isMoon?0:ease(t-6),edge=!isMoon&&showPlates?ease(2*t-35):0;
+ const ct=cos(tilt),st=sin(tilt),offset=angle*W/tau,air=isMoon?0:ease(datedPosition(t)-6),edge=!isMoon&&showPlates?ease(2*t-35):0;
  const clouds=maps.cloud,cloudOffset=floor(clock*1.7),amount=isMoon?0:.32*air+.43*f;
  const q=event?.age||0,giant=event?.giant,fade=event?.fade||0;
  const wave=2*sin(1.56*cl(q*1.77)),shockStrength=ease(q*32)*ease(1-q/.56),initialHeat=ease(q*30)*fade;
@@ -360,7 +360,7 @@ function worlds([a,b,s]){
  a+=original*(giant?.08:.035)*focus;b+=original*.055*focus;
  function local(draw){g.save();g.translate(a,b);g.scale(s,s);draw();g.restore()}
 
- const surfaceTime=event?mix(t,giant?5.61:17,focus):t;
+ const surfaceTime=datedPosition(t);
  const f=maps[18]?ease((surfaceTime-17)*1.05):0,A=f===1?maps[18]:terrain(surfaceTime),B=maps[18]||A;
  const orbit=clock*.16+spin+1.3*(t-6);
  const alignment=t<10?-.55+(t-6)*1.5:2.85+(t-17)*.45;
@@ -369,7 +369,7 @@ function worlds([a,b,s]){
  function satellite(){if(ms&&maps.moon)moon(mx,my,ms,maps.moon,maps.moon,0,ma,0,true)}
  if(giant)local(()=>orbitalDebris(event,false,ma));
  if(sin(ma)<0)satellite();
- const blue=ease(t-6);
+ const blue=ease(datedPosition(t)-6);
  g.save();g.globalAlpha=1-blue;glow(a,b,s*1.28,['#0000','#0000','#ff6b2166','#0000']);
  g.globalAlpha=blue;glow(a,b,s*1.28,['#0000','#0000','#368aff66','#0000']);g.restore();
  earth(a,b,s,A,B,f,angle,pitch*(1-focus),false,event);
