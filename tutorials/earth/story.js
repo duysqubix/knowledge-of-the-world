@@ -5,7 +5,7 @@ const stops=[
 [4565,"Our baby Sun","Gas falls onto the young Sun and heats it up. Much later, its center gets hot enough to join hydrogen atoms together. That releases starlight.","Is the Sun on fire?","The young Sun glows as it shrinks under gravity. Over tens of millions of years, nuclear fusion takes over. It does not need oxygen like a campfire."],
 [4550,"Dust becomes worlds","Clumps grow into rocks, then into small worlds. The bigger they get, the more pieces gravity can pull in. Find the third orbit from the Sun.","Why are the planets different?","Near the hot Sun, rock and metal could survive. Farther away, ice could also gather. Some big outer planets collected enormous blankets of gas."],
 [4540,"A red-hot Earth","Our planet grows through enormous crashes. Much of its rock melts. Heavy iron sinks toward the center and helps form Earth’s core.","Why does a crash make heat?","Moving rocks carry energy. When they hit, some of that energy becomes heat. Radioactive elements inside the young planet also release heat."],
-[4500,"Meet the Moon","A young world may have crashed into Earth. Hot rock flew into orbit. Gravity gathered some of the pieces into our Moon.","Could we watch that again?","Slide back one stop and move forward slowly. The bright flash represents a leading idea about the Moon’s birth. Scientists are still testing exactly how it happened."],
+[4500,"Meet the Moon","A young world may have crashed into Earth. Hot rock flew into orbit. Gravity gathered some of the pieces into our Moon.","Could we watch that again?","Tap ↻ Impact to see a possible collision again in slow motion. Melted rock spreads into a disk before some gathers into the Moon. Scientists are still testing exactly how it happened."],
 [4000,"Rain fills the oceans","As the surface cools, a rocky crust forms. Water vapor turns into rain. Water collects in low places and oceans grow.","Where did water come from?","Some water was already in the material that built Earth. Water-rich space rocks brought more. Volcanoes released water vapor from inside the planet."],
 [3500,"Tiny ocean pioneers","Long before dinosaurs, tiny living things called microbes lived in water. Some built rocky layers that we can still find today.","Was this the first life?","These are some of the oldest widely accepted traces of life. The very first living things may have been much older."],
 [2400,"Oxygen changes the sky","Tiny living things use sunlight to make food and release oxygen. After a long time, oxygen starts building up in the air.","Why did oxygen take so long?","At first, oxygen reacted with iron and other materials. Eventually more oxygen was being made than those reactions could use up."],
@@ -22,7 +22,8 @@ const stops=[
 const $=id=>document.getElementById(id),bar=$('time'),dialog=$('sheet'),losses=[12,13,14,15,17];
 let target=0,t=0,playing=false,rate=1,last=-1,read=false,showPlates=true;
 function age(v){return v<.01?'Today':(v>=1000?+(v/1000).toFixed(3)+' billion':+v.toFixed(1)+' million')+' years ago'}
-function pause(){playing=false;$('play').innerHTML='▶ &nbsp; Play'}
+let replayEnd=0;
+function pause(){replayEnd=0;playing=false;$('play').innerHTML='▶ &nbsp; Play'}
 // Keep the handle under the finger while the scene catches up between input events.
 bar.step='any';
 function aim(v){
@@ -36,13 +37,23 @@ function bookmark(){
  if(location.hash!==hash)history.replaceState(null,'',hash)
 }
 function jump(v){aim(v);bookmark()}
+// Stretch the impact interval, keeping geological dates monotonic either way.
+function datedPosition(v){
+ for(const [n,start,end] of [[6,5.58,6.44],[17,16.91,17.58]]){
+  if(v<n-1||v>n+1)continue;
+  if(v<start)return n-1+(v-n+1)/(start-n+1);
+  if(v<=end)return n;
+  return n+(v-end)/(n+1-end)
+ }
+ return v
+}
 function seek(v){
  t=v;
  if(playing){
   target=t;bar.value=t*100;
   $('dots').style.setProperty('--pct',100*t/18+'%')
  }
- const a=Math.floor(t),b=Math.min(a+1,18),i=Math.round(t),d=stops[i],time=age(stops[a][0]*(1-t+a)+stops[b][0]*(t-a));
+ const date=datedPosition(t),a=Math.floor(date),b=Math.min(a+1,18),i=replayEnd?(replayEnd<10?6:17):Math.round(t),d=stops[i],time=age(stops[a][0]*(1-date+a)+stops[b][0]*(date-a));
  if($('date').textContent!==time){$('date').textContent=time;bar.setAttribute('aria-valuetext',time)}
  if(i!==last){
  const story=$('story');
@@ -53,8 +64,9 @@ function seek(v){
  last=i;if(read)stopReading();
  $('title').textContent=d[1];$('copy').textContent=d[2];$('when').textContent=losses.includes(i)?'Mass extinction · '+age(d[0]):'Stop '+(i+1)+' / 19 · '+age(d[0]);
  $('when').style.color=losses.includes(i)?'#ffab8a':'';
- $('hint').textContent=i<2?'Drag to turn the cloud':i<5?'Drag to tilt the disk':'Drag to spin the globe';
+ $('hint').textContent=i<2?'Drag to turn the cloud':i<5?'Drag to tilt the disk':i===6||i===17?'Tap ↻ Impact for slow motion':'Drag to spin the globe';
  $('plates').hidden=i!==18;
+ $('replay').hidden=i!==6&&i!==17;
  }
 
  if(t===18&&playing)pause()
@@ -67,6 +79,11 @@ $('voice').onclick=()=>{
 };
 if(!window.speechSynthesis)$('voice').hidden=true;
 $('play').onclick=()=>{if(playing)return pause();stopReading();if(target>=18){aim(0);seek(0)}else seek(target);playing=true;$('play').textContent='Ⅱ Pause'}
+$('replay').onclick=()=>{
+ const lunar=last===6;
+ stopReading();pause();aim(lunar?5.12:16.51);
+ replayEnd=lunar?6.44:17.49;seek(target);playing=true;$('play').textContent='Ⅱ Pause'
+};
 $('speed').onclick=()=>{rate=rate===1?2:rate===2?.5:1;$('speed').textContent=rate+'×'}
 $('prev').onclick=()=>jump(Math.round(target)-1);$('next').onclick=()=>jump(Math.round(target)+1);
 bar.oninput=()=>aim(+bar.value/100);
@@ -94,10 +111,10 @@ bar.onkeydown=e=>{
 $('dots').innerHTML=stops.map((d,i)=>`<i style="left:${100*i/18}%" class="${losses.includes(i)?'loss':''}"></i>`).join('');
 function openPanel(html){pause();stopReading();$('inside').innerHTML=html;dialog.showModal();dialog.scrollTop=0}
 $('wonder').onclick=()=>openPanel('<h2>'+stops[last][3]+'</h2><p>'+stops[last][4]+'</p><button data-n="'+Math.min(18,last+1)+'">'+(last===18?'Back to Earth':'Next stop')+'</button>');
-$('guide').onclick=()=>openPanel(`<h2>Explore time</h2><p>Slide in either direction. Orange dots mark the five big extinctions. Play takes about two minutes. Drag the sky to change your view.</p><p>The timeline stretches short events. Dates are approximate. Sizes, distances and speeds are changed for visibility. The early landscapes, impacts and drifting continents are illustrations, not measured maps. Today’s plate outlines use mapped data.</p>
+$('guide').onclick=()=>openPanel(`<h2>Explore time</h2><p>Slide in either direction. Orange dots mark the five big extinctions. Play takes about two minutes. Drag the sky to change your view.</p><p>Tap ↻ Impact at the Moon or asteroid stop to replay the collision slowly. The dates hold during the impact close-ups. The asteroid, plume and shock front are enlarged for visibility. These are illustrations of possible events. Dates are approximate. Sizes, distances and speeds are changed for visibility. The early landscapes, impacts and drifting continents are illustrations, not measured maps. Today’s plate outlines use mapped data.</p>
 ${stops.map((s,i)=>`<button data-n="${i}">${s[1]} <small>${s[0]===0?'Today':s[0]+' Ma'}</small></button>`).join('')}
 <p>Ma means million years ago.</p><h2>Sources & credits</h2>
-${[['NASA · Birth of the Sun','https://science.nasa.gov/sun/facts/'],['NASA · Moon formation','https://science.nasa.gov/moon/formation/'],['NASA · Rising oxygen','https://astrobiology.nasa.gov/news/aerobic-nitrogen-cycling-at-the-surface-of-paleoproterozoic-oceans/'],['USGS · Pangaea','https://www.usgs.gov/faqs/what-was-pangea'],['Curtin University · Mass extinctions','https://wa-oigc.curtin.edu.au/wp-content/uploads/sites/6/2024/04/Mass-Extinctions-Teaching-Resource.pdf'],['Earth, cloud and Moon maps · Three.js examples','https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets'],['PB2002 · Peter Bird, Hugo Ahlenius / Nordpil. Simplified boundaries','https://github.com/fraxen/tectonicplates'],['Open Data Commons Attribution 1.0','https://opendatacommons.org/licenses/by/1-0/'],['Cover · NASA Apollo 17','https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg']].map(a=>`<a target="_blank" rel="noopener" href="${a[1]}">${a[0]}</a>`).join('')}`);
+${[['NASA · Birth of the Sun','https://science.nasa.gov/sun/facts/'],['NASA · Moon formation','https://science.nasa.gov/moon/formation/'],['NASA · Chicxulub and the dust cloud','https://science.nasa.gov/earth/earth-observatory/sediment-swirls-off-the-yucatan-149114/'],['NASA · Rising oxygen','https://astrobiology.nasa.gov/news/aerobic-nitrogen-cycling-at-the-surface-of-paleoproterozoic-oceans/'],['USGS · Pangaea','https://www.usgs.gov/faqs/what-was-pangea'],['Curtin University · Mass extinctions','https://wa-oigc.curtin.edu.au/wp-content/uploads/sites/6/2024/04/Mass-Extinctions-Teaching-Resource.pdf'],['Earth, cloud and Moon maps · Three.js examples','https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets'],['PB2002 · Peter Bird, Hugo Ahlenius / Nordpil. Simplified boundaries','https://github.com/fraxen/tectonicplates'],['Open Data Commons Attribution 1.0','https://opendatacommons.org/licenses/by/1-0/'],['Cover · NASA Apollo 17','https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg']].map(a=>`<a target="_blank" rel="noopener" href="${a[1]}">${a[0]}</a>`).join('')}`);
 document.onclick=e=>{const b=e.target.closest('[data-n]');if(b){dialog.close();jump(+b.dataset.n)}};
 $('plates').onclick=()=>{$('plates').textContent=(showPlates=!showPlates)?'Hide plates':'Show plates'};
 aim(Number(location.hash.split('stop-')[1])||0);seek(target)
