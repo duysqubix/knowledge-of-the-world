@@ -1,0 +1,41 @@
+# Knowledge of the World
+
+Short, interactive tutorials for curious people. Search the collection by topic or jump to a chapter. Saved tutorials and reading progress stay in your browser.
+
+## First tutorial
+
+[How Pokémon cards are made](tutorials/pokepress/) follows a Pokémon card from the design studio through the printing press to a buyer. It takes about eight minutes to explore all nine chapters.
+
+- Switch printing inks on and off and inspect an uncut sheet.
+- Compare the same Pokémon as a holo and reverse holo. See how the white ink mask controls the shine.
+- Try a print run, change the contents of an example booster and compare the odds of pulling a rarity tier with the odds of pulling a specific card.
+
+The tutorial uses the English Pokémon TCG expansion *Scarlet & Violet—151*. Its Sources panel identifies which examples come from factory footage, physical cards and third-party pack data. The foil and allocation models are simplified illustrations.
+
+## Run locally
+
+Serve the repository root over HTTP so that the color simulation can read its image pixels.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Visit [the library](http://127.0.0.1:8000/) or go straight to the [Holo lab](http://127.0.0.1:8000/tutorials/pokepress/index.html#chapter-4). The collection is a static site. The root directory can also be served by GitHub Pages.
+
+## Add a tutorial
+
+With Node.js 18 or later, create a draft and its catalog entry in one step.
+
+```sh
+node manage.mjs new sound-waves "How sound travels" "Physics"
+```
+
+1. Complete the lesson in `tutorials/sound-waves/index.html`. Add any media inside that folder.
+2. Fill in the description, time, search terms, chapter links and optional cover images in `catalog.js`. The library builds its entries from this file.
+3. Run `node manage.mjs check`. Open the local library, test the new lesson on a narrow screen and follow its return link. Check the sources and credits before publishing.
+
+You can also add a folder and edit the catalog directly. Follow [the contribution guide](AGENTS.md) for conventions.
+
+## Credits
+
+PokéPress is an independent educational project. Pokémon names, card art and the expansion logo belong to their respective owners. The [tutorial credits](tutorials/pokepress/README.md) list image sources and font licenses. The collection includes no analytics or account system.
