@@ -2,7 +2,13 @@
 
 Short, interactive tutorials for curious people. Search the collection by topic or jump to a chapter. Saved tutorials and reading progress stay in your browser.
 
-## First tutorial
+[Open the interactive library](https://duysqubix.github.io/knowledge-of-the-world/)
+
+## How Earth was made
+
+[Travel through 4.6 billion years](https://duysqubix.github.io/knowledge-of-the-world/tutorials/earth/) in 19 stops. Drag the sky or globe, move the timeline or press Play. Try finding the third orbit before the camera moves in. Use Explore for the science sources and limits of the model.
+
+## How Pokémon cards are made
 
 [How Pokémon cards are made](tutorials/pokepress/) follows a Pokémon card from the design studio through the printing press to a buyer. It takes about eight minutes to explore all nine chapters.
 
