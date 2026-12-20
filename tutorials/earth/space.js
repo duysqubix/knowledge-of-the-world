@@ -15,6 +15,24 @@ function mist(x,y,r,i){g.drawImage(sprites[i],x-r,y-r,r*2,r*2)}
 const dust=Array.from({length:3600},(_,i)=>[rand()**.75,rand()*tau,(rand()+rand()+rand()-1.5),rand(),i%5]);
 let w,h,x,y,r,sky,spin=0,pitch=0,clock=0,drag;
 const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Reserve a stable camera viewport across all caption lengths.
+let reserve=0;
+function measure(){
+ const story=$('story'),box=story.cloneNode(true);
+ box.removeAttribute('aria-live');
+ box.style.cssText='position:absolute;visibility:hidden;inset:0 0 auto;width:'+story.offsetWidth+'px';
+ const [when,title,copy]=box.children;
+ story.after(box);reserve=0;
+ stops.forEach(([ageValue,name,text],i)=>{
+  when.textContent=(losses.includes(i)?'Mass extinction':'Stop '+(i+1)+' / 19')+' · '+age(ageValue);
+  title.textContent=name;copy.textContent=text;
+  reserve=Math.max(reserve,box.offsetHeight)
+ });
+ box.remove();
+}
+window.addEventListener('resize',measure);
+document.fonts.ready.then(measure);
+measure();
 function layout(){
  const rect=c.getBoundingClientRect(),d=Math.min(devicePixelRatio,2);
  if(rect.width!==w||rect.height!==h){
@@ -27,7 +45,7 @@ function layout(){
  sky.fillRect(a,b,i%29?1:2,i%29?1:2)
  }}
  const small=matchMedia('(max-width:760px),(orientation:portrait)').matches&&!matchMedia('(max-height:590px) and (orientation:landscape)').matches;
- const top=small?$('story').getBoundingClientRect().bottom:document.querySelector('header').getBoundingClientRect().bottom;
+ const top=small?$('story').getBoundingClientRect().top+reserve:document.querySelector('header').getBoundingClientRect().bottom;
  const bottom=document.querySelector(small?'.extras':'footer').getBoundingClientRect().top;
  x=w*(small?.5:.685);y=(top+bottom)/2;r=Math.max(25,Math.min(w*(small?.33:.194),(bottom-top)*.39))
 }
@@ -56,14 +74,18 @@ function disk(){
  for(const [rad,a,z,f,i] of dust){
  const angle=a*.65*(1-flat)+flat*a+spin+(.056*clock+2.8*t)/(.55+rad)+i*1.26+rad*3;
  const [u,v,k]=proj(rad*(1.03-.12*flat),angle,z*(.92-.88*flat));
- const col=(t<1.1+f*.8)?(rad<.39?4:i%3):i%2+3;
+ const warm=ease((t-.95-f*.8)*3);
  g.globalAlpha=opacity*(.04+.21*f)*(.24+.65*flat);
- if(f>.5)mist(u,v,k*(.065+.082*(1-flat)),col);
+ if(f>.5){
+  const alpha=g.globalAlpha,size=k*(.065+.082*(1-flat));
+  if(warm<1){g.globalAlpha=alpha*(1-warm);mist(u,v,size,rad<.39?4:i%3)}
+  if(warm>0){g.globalAlpha=alpha*warm;mist(u,v,size,i%2+3)}
+ }
  g.globalAlpha=opacity*(.12+f*.85);
  g.fillStyle=i%2?'#ffe9c9':'#cff4ff';g.fillRect(u,v,.45+f*1.1,.45+f*1.1)
  }
  g.globalAlpha=1-zoom;
- const sun=sz*(.008+.14*ease((t-.55)/2.55));
+ const sun=sz*(.148*ease((t-.5)/2.6));
  if(t>.5){mist(0,0,sun*4,3);mist(0,0,sun*2,4);
  glow(0,0,sun*1.1,['#ffffed','#fff7ad','#ffca4a','#ff8a18','#ff520000'])}
  g.globalCompositeOperation='source-over';
@@ -73,9 +95,9 @@ function disk(){
  g.strokeStyle=i===2?'#90efd9':'#ffffff43';g.stroke();
  const [a,b,k]=orbit(i),s=k*[.014,.023,.027,.018,.061,.049,.032,.029][i]*form;
  if(i===5){g.beginPath();g.ellipse(a,b,s*1.65,s*.45,-.28,0,tau);g.strokeStyle='#ffdfad';g.stroke()}
- if(i!==2||t<=4)ball(a,b,s,color)
+ if(i!==2)ball(a,b,s,color)
  });
- g.restore();return [x+ex*(1-zoom),y+ey*(1-zoom),mix(.037,1,zoom)*r]
+ g.restore();return [x+ex*(1-zoom),y+ey*(1-zoom),mix(orbit(2)[2]*.027*form,r,zoom)]
 }
 // Equirectangular surfaces. Generate low-frequency relief once, then drift the land masses.
 const W=1024,H=W/2,N=W*H,noise=new Float32Array(N);
@@ -96,40 +118,57 @@ for(const line of boundaries){buf.beginPath();let prev=500;for(const [lon,lat] o
  buf[abs(lon-prev)>180?'moveTo':'lineTo']((lon+180)*W/360,(90-lat)*H/180);prev=lon
 }buf.stroke()}
 const edges=buf.getImageData(0,0,W,H).data;
-function terrain(n){
- if(maps[n])return maps[n];
- const pixels=new Uint8ClampedArray(N*4),land=new Float32Array(N),d=cl((n-14)/4),old=Math.max(14-n,0);
- const regions=[[-26-75*d,36,36,25],[-16-44*d,-16,19,30],[13,-3,23,32],[27+48*d,46,54,24],[42+90*d,-33,20,14],[0,-81,165,16],[29+48*d,-19+40*d,10,14]];
- regions.forEach(([a,b,u,v],i)=>{
- a+=old*18*sin(2*i+old*.16);b+=Math.min(30,old*9)*cos(i*2+old*.3);
- for(let j=Math.max(0,floor((90-b-v*1.4)*H/180));j<Math.min(H,(90-b+v*1.4)*H/180);j++){
- const dy=((90-j*180/H)-b)/v;
- for(let l=floor((180+a-u*1.4)*W/360);l<(180+a+u*1.4)*W/360;l++){
- const dx=(l*360/W-180-a)/u,k=j*W+((l+W)%W);
- land[k]=Math.max(land[k],1.65-dx*dx-dy*dy)
- }}
+// Move overlapping blocks in map coordinates, then shade the new coastline.
+// Reuse a half-resolution working grid instead of allocating maps during a drag.
+const land=new Float32Array(N/4),surfaceMap=new Uint8ClampedArray(N);
+const blocks=[[-26,-101,36,36,25],[-16,-60,-16,19,30],[13,13,-3,23,32],
+ [27,75,46,54,24],[42,132,-33,20,14],[0,0,-81,165,16],[29,77,-19,10,14]];
+let painted=-1;
+function terrain(time){
+ const epoch=Math.max(5,time);
+ if(epoch===painted)return surfaceMap;
+ painted=epoch;
+ const d=ease((epoch-14)/4),old=Math.max(14-epoch,0);
+ land.fill(0);
+ blocks.forEach(([from,to,b,u,v],i)=>{
+  const a=mix(from,to,d)+old*18*sin(2*i+old*.16);
+  b+=30*ease(old*.19)*cos(i*2+old*.3)+(i===6?40*d:0);
+  const left=floor((180+a-u*1.4)*512/360),right=(180+a+u*1.4)*512/360;
+  for(let row=Math.max(0,floor((90-b-v*1.4)*256/180));row<Math.min(256,(90-b+v*1.4)*256/180);row++){
+   const dy=(90-row*180/256-b)/v;
+   for(let col=left;col<right;col++){
+    const dx=(col*360/512-180-a)/u,k=row*512+(col&511);
+    land[k]=Math.max(land[k],1.65-dx*dx-dy*dy)
+   }
+  }
  });
- for(let i=0;i<N;i++){
- const f=noise[i],q=noise[(i*7)%N],p=4*i,lat=abs(floor(i/W)/H*2-1),z=land[i]+f*.93+q*.24-(n<10?1.28:.73);
- let a,b,c;
- if(n<7){
- const heat=cl((.14-abs(f+.14*q))*8 + (n===5?.31:0)+.24*q);
- a=65+210*heat;b=20+165*heat**3;c=22+32*heat
- }else if(n===10||lat+f*.19>(n===12?.53:.91)){
- a=180+f*90;b=218+f*55;c=245+f*32
- }else if(z>0){
- const green=n>=13&&n!==14;
- a=(green?63:156)+f*80+q*32;b=(green?111:96)+f*62;c=52+q*42;
- if(n===14||n===15){if(abs(q)<.038&&f>.25){a=255;b=77;c=9}}
- }else{
- const coast=cl(1+z*3);
- a=8+coast*40;b=49+35*f+coast*112+(n===8||n===13?38:0);c=108+54*f+coast*84+(n===13?-37:0)
+ const peak=n=>ease(1-abs(epoch-n));
+ const freeze=.91-1.08*peak(10)-.38*peak(12),green=ease(epoch-12)*(1-peak(14));
+ const vents=ease(epoch-13)*ease(16-epoch),bloom=peak(8)+peak(13);
+ const water=epoch-6,threshold=1.28-.55*ease((epoch-8)/3);
+ const cooling=.31*cl(6-epoch),poison=peak(13);
+ for(let i=0;i<land.length;i++){
+  const idx=(i>>9)*2048+(i&511)*2;
+  const f=noise[idx],q=noise[(idx*7)%N],p=i*4,lat=abs((i>>9)/128-1);
+  const z=land[i]+f*.93+q*.24-threshold;
+  const sea=ease(water*1.6-.22-.32*z-.23*f);
+  const heat=cl((.14-abs(f+.14*q))*8+cooling+.24*q);
+  let a=65+210*heat,b=20+165*heat*heat*heat,c=22+32*heat;
+  if(sea>0){
+   const coast=cl(1+z*3),dry=ease(z*16+.5);
+   const lava=vents*ease((.065-abs(q))*30)*ease((f-.18)*12);
+   const ice=ease((lat+f*.19-freeze)*12+.5);
+   const red=mix(8+coast*40,mix(156-green*93+f*80+q*32,255,lava),dry);
+   const gr=mix(49+35*f+coast*112+bloom*38,mix(96+green*15+f*62,77,lava),dry);
+   const bl=mix(108+54*f+coast*84-poison*37,mix(52+q*42,9,lava),dry);
+   a=mix(a,mix(red,180+f*90,ice),sea);
+   b=mix(b,mix(gr,218+f*55,ice),sea);
+   c=mix(c,mix(bl,245+f*32,ice),sea)
+  }
+  surfaceMap[p]=a;surfaceMap[p+1]=b;surfaceMap[p+2]=c
  }
- pixels[p]=a;pixels[p+1]=b;pixels[p+2]=c
- }
- return maps[n]=pixels
+ return surfaceMap
 }
-
 // Orthographic sphere projection. Sample the map at each visible surface normal.
 function sphere(D){
  const ctx=surface(D),frame=ctx.createImageData(D,D),pixels=frame.data,points=[];
@@ -138,37 +177,45 @@ function sphere(D){
  if(z>0)points.push((j*D+i)*4,a,b,z,.15+cl(-.54*a-.46*b+.71*z)*.99,(1-z)**3)
  }
  const data=new Float32Array(points);
- let old,uv=new Int32Array(D*D);
+ let old,uv=new Float32Array(D*D);
  return (cx,cy,size,A,B,f,angle,tilt,isMoon=false)=>{
- const ct=cos(tilt),st=sin(tilt),offset=floor(angle*W/tau),air=isMoon?0:ease(t-6),edge=!isMoon&&showPlates?ease(2*t-35):0;
- const clouds=maps.cloud,cloudOffset=floor(clock*1.7),amount=.32*air+(t>=17?.43*f:0);
+ const ct=cos(tilt),st=sin(tilt),offset=angle*W/tau,air=isMoon?0:ease(t-6),edge=!isMoon&&showPlates?ease(2*t-35):0;
+ const clouds=maps.cloud,cloudOffset=floor(clock*1.7),amount=isMoon?0:.32*air+.43*f;
+ const low=A===surfaceMap,red=mix(255,66,air),green=mix(70,151,air),blue=mix(9,255,air);
  for(let i=0;i<data.length;i+=6){
  const p=data[i],a=data[i+1],b=data[i+2],z=data[i+3],rim=data[i+5];
  if(tilt!==old){
- const u=floor(W*(.5+Math.atan2(a,z*ct+b*st)/tau))&1023,v=Math.min(H-1,floor(H*(.5+Math.asin(Math.max(-1,Math.min(1,b*ct-z*st)))/pi)));
- uv[p>>2]=v*W+u
+ const u=W*(.5+Math.atan2(a,z*ct+b*st)/tau),v=Math.min(H-1,floor(H*(.5+Math.asin(Math.max(-1,Math.min(1,b*ct-z*st)))/pi)));
+ uv[p>>2]=v*W+Math.min(W-.05,u)
  }
- const k=uv[p>>2],j=((k&~1023)+((k-offset)&1023))*4;
+ const k=uv[p>>2],row=floor(k/W),lon=k-row*W-offset,ix=floor(lon),fx=lon-ix;
+ const j=(row*W+(ix&1023))*4,j2=(row*W+((ix+1)&1023))*4;
+ const left=low?((row>>1)*512+((ix>>1)&511))*4:j;
+ const right=low?((row>>1)*512+(((ix>>1)+1)&511))*4:j2;
+ const frac=low?((ix&1)+fx)*.5:fx;
  const light=isMoon?data[i+4]:mix(.54+.59*data[i+4],data[i+4],air);
- const cloud=clouds&&amount?clouds[((k&~1023)+((k-offset+cloudOffset)&1023))*4+3]*amount/255:0;
- const line=edge*edges[j+3]/255;
+ const cloud=clouds&&amount?clouds[(row*W+((ix+cloudOffset)&1023))*4+3]*amount/255:0;
+ const line=edge*mix(edges[j+3],edges[j2+3],fx)/255;
  for(let l=0;l<3;l++){
- let val=mix(mix(A[j+l],B[j+l],f),255,cloud)*light;
- val+=rim*(isMoon?24:mix([255,70,9][l],[66,151,255][l],air));
- pixels[p+l]=mix(val,[255,225,98][l],line)
+ let color=mix(A[left+l],A[right+l],frac);
+ if(low&&f>0)color=mix(color,mix(B[j+l],B[j2+l],fx),f);
+ const val=mix(color,255,cloud)*light+rim*(isMoon?24:l===0?red:l===1?green:blue);
+ pixels[p+l]=mix(val,l===0?255:l===1?225:98,line)
  }
  pixels[p+3]=255
  }
  old=tilt;ctx.putImageData(frame,0,0);g.drawImage(ctx.canvas,cx-size,cy-size,size*2,size*2)
  }
 }
-const earth=sphere(416),moon=sphere(96);
+const earth=sphere(360),moon=sphere(96);
 function worlds([a,b,s]){
- const n=Math.max(5,floor(t)),f=ease(t-n),A=terrain(n),B=terrain(Math.min(18,n+1));
+ const f=maps[18]?ease((t-17)*1.05):0,A=f===1?maps[18]:terrain(t),B=maps[18]||A;
  const ma=clock*.16+spin+1.3*(t-6),mx=a+s*1.34*cos(ma),my=b+s*.59*sin(ma),ms=s*.16*ease((t-5.62)*3);
  function satellite(){if(ms&&maps.moon)moon(mx,my,ms,maps.moon,maps.moon,0,ma,0,true)}
  if(sin(ma)<0)satellite();
- glow(a,b,s*1.28,['#0000','#0000',t<6.6?'#ff6b2166':'#368aff66','#0000']);
+ const blue=ease(t-6);
+ g.save();g.globalAlpha=1-blue;glow(a,b,s*1.28,['#0000','#0000','#ff6b2166','#0000']);
+ g.globalAlpha=blue;glow(a,b,s*1.28,['#0000','#0000','#368aff66','#0000']);g.restore();
  earth(a,b,s,A,B,f,spin+clock*.016+.37*cos(t*.72)+.42,pitch);
  if(sin(ma)>=0)satellite();
  for(const impact of [5.62,17]){
@@ -177,8 +224,9 @@ function worlds([a,b,s]){
  const u=a-s*(.43-Math.min(0,dt)*2.5),v=b-s*(.33-Math.min(0,dt)*2);
  g.save();g.globalAlpha=ease((.55-abs(dt))*4);
  if(dt<=0){
+ g.save();g.globalAlpha*=ease(-dt*14);
  for(let j=1;j<=18;j++)mist(u-s*j*.039,v-s*j*.031,s*.12*(1-j/20),3);
- ball(u,v,s*(impact===17?.055:.24),'#b36a45')
+ ball(u,v,s*(impact===17?.055:.24),'#b36a45');g.restore()
  }
  if(dt>-.09){
  g.globalCompositeOperation='lighter';const power=ease((dt+.09)*13)*ease((.55-dt)*2);
@@ -191,13 +239,18 @@ function worlds([a,b,s]){
 }
 let before=0;
 function loop(now){
- requestAnimationFrame(loop);if(now-before<32)return;
+ requestAnimationFrame(loop);
  const dt=Math.min(.1,(now-before)/1000);before=now;
- if(playing)seek(t+dt*rate/7);
+ if(playing)seek(Math.min(18,t+dt*rate/7));
+ else if(t!==target){
+  // A short exponential filter fills the gaps between pointer samples.
+  const gap=target-t;
+  seek(quiet||abs(gap)<.00015?target:t+gap*(-Math.expm1(-dt/.052)))
+ }
  if(!drag&&!dialog.open&&(!quiet||playing))clock+=dt;
  layout();g.drawImage(sky.canvas,0,0,w,h);
  const pos=t<5?disk():[x,y,r];
- if(t>4)worlds(pos)
+ if(t>3&&pos[2]>.01)worlds(pos)
 }
 requestAnimationFrame(loop);
 })();

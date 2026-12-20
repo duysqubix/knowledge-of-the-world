@@ -20,23 +20,44 @@ const stops=[
 [0,"Our moving home","Earth is still changing. The glowing lines mark the edges of tectonic plates. Drag the globe to see where plates meet, pull apart or slide past each other.","Why do plates matter today?","Many earthquakes and volcanoes happen near these boundaries. At one edge a plate can dive beneath another. Elsewhere two plates can push mountains upward."]
 ];
 const $=id=>document.getElementById(id),bar=$('time'),dialog=$('sheet'),losses=[12,13,14,15,17];
-let t=0,playing=false,rate=1,last=-1,read=false,showPlates=true;
+let target=0,t=0,playing=false,rate=1,last=-1,read=false,showPlates=true;
 function age(v){return v<.01?'Today':(v>=1000?+(v/1000).toFixed(3)+' billion':+v.toFixed(1)+' million')+' years ago'}
 function pause(){playing=false;$('play').innerHTML='▶ &nbsp; Play'}
-function seek(v,manual=false){
- if(manual)pause();
- t=Math.max(0,Math.min(18,v));bar.value=Math.round(t*100);
+// Keep the handle under the finger while the scene catches up between input events.
+bar.step='any';
+function aim(v){
+ if(playing)pause();
+ target=Math.max(0,Math.min(18,v));
+ bar.value=target*100;
+ $('dots').style.setProperty('--pct',100*target/18+'%');
+}
+function bookmark(){
+ const hash='#stop-'+Math.round(target);
+ if(location.hash!==hash)history.replaceState(null,'',hash)
+}
+function jump(v){aim(v);bookmark()}
+function seek(v){
+ t=v;
+ if(playing){
+  target=t;bar.value=t*100;
+  $('dots').style.setProperty('--pct',100*t/18+'%')
+ }
  const a=Math.floor(t),b=Math.min(a+1,18),i=Math.round(t),d=stops[i],time=age(stops[a][0]*(1-t+a)+stops[b][0]*(t-a));
- $('date').textContent=time;bar.setAttribute('aria-valuetext',time);$('dots').style.setProperty('--pct',100*t/18+'%');
+ if($('date').textContent!==time){$('date').textContent=time;bar.setAttribute('aria-valuetext',time)}
  if(i!==last){
+ const story=$('story');
+ if(last>=0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  story.getAnimations().forEach(a=>a.cancel());
+  story.animate([{opacity:.45},{opacity:1}],{duration:170,easing:'ease-out'})
+ }
  last=i;if(read)stopReading();
  $('title').textContent=d[1];$('copy').textContent=d[2];$('when').textContent=losses.includes(i)?'Mass extinction · '+age(d[0]):'Stop '+(i+1)+' / 19 · '+age(d[0]);
  $('when').style.color=losses.includes(i)?'#ffab8a':'';
  $('hint').textContent=i<2?'Drag to turn the cloud':i<5?'Drag to tilt the disk':'Drag to spin the globe';
  $('plates').hidden=i!==18;
  }
- if(manual)history.replaceState(null,'','#stop-'+i)
- if(t===18)pause()
+
+ if(t===18&&playing)pause()
 }
 function stopReading(){if(window.speechSynthesis)speechSynthesis.cancel();read=false;$('voice').textContent='Listen'}
 $('voice').onclick=()=>{
@@ -45,10 +66,31 @@ $('voice').onclick=()=>{
  u.onend=u.onerror=()=>{read=false;$('voice').textContent='Listen'};speechSynthesis.speak(u)
 };
 if(!window.speechSynthesis)$('voice').hidden=true;
-$('play').onclick=()=>{if(playing)return pause();stopReading();if(t>=18)seek(0);playing=true;$('play').textContent='Ⅱ Pause'}
+$('play').onclick=()=>{if(playing)return pause();stopReading();if(target>=18){aim(0);seek(0)}else seek(target);playing=true;$('play').textContent='Ⅱ Pause'}
 $('speed').onclick=()=>{rate=rate===1?2:rate===2?.5:1;$('speed').textContent=rate+'×'}
-$('prev').onclick=()=>seek(last-1,true);$('next').onclick=()=>seek(last+1,true);
-bar.oninput=()=>seek(+bar.value/100,true);
+$('prev').onclick=()=>jump(Math.round(target)-1);$('next').onclick=()=>jump(Math.round(target)+1);
+bar.oninput=()=>aim(+bar.value/100);
+bar.onchange=bookmark;
+// Native range controls can round positions to whole CSS pixels.
+// Pointer capture preserves subpixel touch samples, including reversals.
+let tracking=null,track;
+function scrub(e){
+ if(e.pointerId!==tracking)return;
+ aim(18*(e.clientX-track.left)/track.width)
+}
+bar.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ e.preventDefault();bar.focus({preventScroll:true});
+ tracking=e.pointerId;track=$('dots').getBoundingClientRect();
+ bar.setPointerCapture(tracking);scrub(e)
+};
+bar.onpointermove=scrub;
+bar.onpointerup=e=>{scrub(e);if(e.pointerId===tracking)bar.releasePointerCapture(tracking)};
+bar.onlostpointercapture=()=>{tracking=null;bookmark()};
+bar.onkeydown=e=>{
+ const delta={ArrowLeft:-.02,ArrowRight:.02,ArrowDown:-.02,ArrowUp:.02,PageUp:1,PageDown:-1,Home:-18,End:18}[e.key];
+ if(delta){e.preventDefault();jump(target+delta)}
+};
 $('dots').innerHTML=stops.map((d,i)=>`<i style="left:${100*i/18}%" class="${losses.includes(i)?'loss':''}"></i>`).join('');
 function openPanel(html){pause();stopReading();$('inside').innerHTML=html;dialog.showModal();dialog.scrollTop=0}
 $('wonder').onclick=()=>openPanel('<h2>'+stops[last][3]+'</h2><p>'+stops[last][4]+'</p><button data-n="'+Math.min(18,last+1)+'">'+(last===18?'Back to Earth':'Next stop')+'</button>');
@@ -56,7 +98,7 @@ $('guide').onclick=()=>openPanel(`<h2>Explore time</h2><p>Slide in either direct
 ${stops.map((s,i)=>`<button data-n="${i}">${s[1]} <small>${s[0]===0?'Today':s[0]+' Ma'}</small></button>`).join('')}
 <p>Ma means million years ago.</p><h2>Sources & credits</h2>
 ${[['NASA · Birth of the Sun','https://science.nasa.gov/sun/facts/'],['NASA · Moon formation','https://science.nasa.gov/moon/formation/'],['NASA · Rising oxygen','https://astrobiology.nasa.gov/news/aerobic-nitrogen-cycling-at-the-surface-of-paleoproterozoic-oceans/'],['USGS · Pangaea','https://www.usgs.gov/faqs/what-was-pangea'],['Curtin University · Mass extinctions','https://wa-oigc.curtin.edu.au/wp-content/uploads/sites/6/2024/04/Mass-Extinctions-Teaching-Resource.pdf'],['Earth, cloud and Moon maps · Three.js examples','https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets'],['PB2002 · Peter Bird, Hugo Ahlenius / Nordpil. Simplified boundaries','https://github.com/fraxen/tectonicplates'],['Open Data Commons Attribution 1.0','https://opendatacommons.org/licenses/by/1-0/'],['Cover · NASA Apollo 17','https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg']].map(a=>`<a target="_blank" rel="noopener" href="${a[1]}">${a[0]}</a>`).join('')}`);
-document.onclick=e=>{const b=e.target.closest('[data-n]');if(b){dialog.close();seek(+b.dataset.n,true)}};
+document.onclick=e=>{const b=e.target.closest('[data-n]');if(b){dialog.close();jump(+b.dataset.n)}};
 $('plates').onclick=()=>{$('plates').textContent=(showPlates=!showPlates)?'Hide plates':'Show plates'};
-seek(Number(location.hash.split('stop-')[1])||0)
+aim(Number(location.hash.split('stop-')[1])||0);seek(target)
 
