@@ -26,3 +26,7 @@ Keep new lessons in this collection unless the requester specifies another desti
 ## Kids’ science series
 
 The 20-question checklist lives in QUESTIONS.md. Short lessons share the player in tutorials/science and have permanent links using #question-id. Keep their category, title and id aligned across catalog.js, the lesson module, the sequence in player.js and QUESTIONS.md. Give each question one big idea, an animated watch-through of 3–5 minutes for ages 6–10, optional controls and source links. The Moon lesson uses a dedicated 3D renderer in tutorials/moon.
+
+## Quality pass for each question
+
+Work through one question at a time. Before marking it ready, inspect the entire watch-through, then test the controls on a phone-sized screen. A child should be able to see a cause and predict its effect. Give the question an interaction shaped by the topic, an explanation of the result, an easy reset and a way back to the story. Compare the experience with Earth history and the card factory. Test the recording, chapter links and transcript against the lesson when present. Keep a review record in REVIEW.md.

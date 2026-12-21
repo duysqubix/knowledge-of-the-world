@@ -33,7 +33,7 @@ const allTopics=window.TUTORIALS.flatMap(t=>t.slug!=='science'?[t]:t.chapters.ma
     }))}
 }));
 const pathFor=t=>t.lesson?'tutorials/science/index.html#'+t.lesson:'tutorials/'+t.slug+'/index.html';
-const categories=['All','Space','Your Body','Animals','Earth and Weather','Everyday Mysteries','Space & Earth','Manufacturing'];
+const categories=['All','Space','Your Body','Animals','Earth and Weather','Everyday Mysteries','Space & Earth','Manufacturing','World history'];
 let category='All';
 const nav=document.querySelector('#categories');
 for(const text of categories){
@@ -116,6 +116,12 @@ function item(tutorial) {
     updateBookmark();
     if (saved.getAttribute('aria-pressed') === 'true') render();
   };
+  const track=tutorial.lesson||slug;
+  if(tutorial.lesson||['moon','earth','pokepress'].includes(track)){
+    const transcript=link('tutorials/science/transcript.html#'+track,'Transcript','transcript');
+    transcript.setAttribute('aria-label','Transcript · '+title);
+    actions.append(transcript)
+  }
   actions.append(star);
   info.append(meta,h2,el('p','',description),actions);
   section.append(cover,info);

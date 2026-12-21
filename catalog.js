@@ -58,6 +58,67 @@ window.TUTORIALS = [
     ]
   },
   {
+    "slug": "religion",
+    "title": "How did religion become so diverse?",
+    "category": "World history",
+    "minutes": 6,
+    "description": "Travel from ancient burial sites to modern neighborhoods. Follow stories of migration, belief and reform, then explore how people describe their faith today.",
+    "keywords": [
+      "faith",
+      "history",
+      "India",
+      "China",
+      "Abraham",
+      "Judaism",
+      "Christianity",
+      "Islam",
+      "religion",
+      "survey",
+      "Africa",
+      "Hinduism",
+      "Buddhist",
+      "Sikhism",
+      "beliefs"
+    ],
+    "chapters": [
+      {
+        "title": "Early clues",
+        "hash": "evidence"
+      },
+      {
+        "title": "South Asia",
+        "hash": "paths"
+      },
+      {
+        "title": "Shared roots",
+        "hash": "roots"
+      },
+      {
+        "title": "Leadership",
+        "hash": "lead"
+      },
+      {
+        "title": "Mali",
+        "hash": "mali"
+      },
+      {
+        "title": "Reform",
+        "hash": "reform"
+      },
+      {
+        "title": "Cuba",
+        "hash": "cuba"
+      },
+      {
+        "title": "World survey",
+        "hash": "numbers"
+      }
+    ],
+    "images": [
+      "cover.svg"
+    ]
+  },
+  {
     "slug": "earth",
     "title": "How Earth was made",
     "category": "Space & Earth",

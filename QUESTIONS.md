@@ -40,3 +40,7 @@ Add new questions as unchecked items. Check each one after verifying the visuals
 - [x] [How do magnets stick?](https://duysqubix.github.io/knowledge-of-the-world/tutorials/science/#magnets)
 - [x] [What is sound, actually?](https://duysqubix.github.io/knowledge-of-the-world/tutorials/science/#sound)
 - [x] [Where do rainbows come from?](https://duysqubix.github.io/knowledge-of-the-world/tutorials/science/#rainbow)
+
+## World history
+
+- [x] [How did religion become so diverse?](https://duysqubix.github.io/knowledge-of-the-world/tutorials/religion/)

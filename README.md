@@ -51,3 +51,13 @@ You can also add a folder and edit the catalog directly. Follow [the contributio
 ## Credits
 
 PokéPress is an independent educational project. Pokémon names, card art and the expansion logo belong to their respective owners. The [tutorial credits](tutorials/pokepress/README.md) list image sources and font licenses. The collection includes no analytics or account system.
+
+## Family reading
+
+[How did religion become so diverse?](https://duysqubix.github.io/knowledge-of-the-world/tutorials/religion/) includes a theme selector, timeline and interactive population chart. [Lesson review](REVIEW.md) describes an experiment for each title.
+
+## Recording and print
+
+The Transcript link on each card opens printable text with a plain text download. The scripts are in tutorials/science/recordings.js. Keep them aligned with the main story. Experiments, sources and extra reading are optional.
+
+Run node narrate.mjs to validate scripts without using any credits. For ElevenLabs, store a limited Text to Speech key as the repository Actions secret ELEVENLABS_API_KEY. Run ElevenLabs narration on master with a lesson id and a voice ID. Sample uses only the first section. Record uses one complete script and saves a timed MP3 and cue data in the workflow artifact. Both modes consume credits. Only run one full lesson at a time and review its audio before publishing the MP3 and updated recordings.js together in tutorials/science. Never commit a key. A visitor playing an existing file makes no paid requests.
