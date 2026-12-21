@@ -20,7 +20,7 @@ const stops=[
 [0,"Our moving home","Earth is still changing. The glowing lines mark the edges of tectonic plates. Drag the globe to see where plates meet, pull apart or slide past each other.","Why do plates matter today?","Many earthquakes and volcanoes happen near these boundaries. At one edge a plate can dive beneath another. Elsewhere two plates can push mountains upward."]
 ];
 const $=id=>document.getElementById(id),bar=$('time'),dialog=$('sheet'),losses=[12,13,14,15,17];
-let target=0,t=0,playing=false,rate=1,last=-1,read=false,showPlates=true;
+let target=0,t=0,playing=false,rate=1,last=-1,showPlates=true;
 function age(v){return v<.01?'Today':(v>=1000?+(v/1000).toFixed(3)+' billion':+v.toFixed(1)+' million')+' years ago'}
 let replayEnd=0;
 function pause(){replayEnd=0;playing=false;$('play').innerHTML='▶ &nbsp; Play'}
@@ -61,7 +61,7 @@ function seek(v){
   story.getAnimations().forEach(a=>a.cancel());
   story.animate([{opacity:.45},{opacity:1}],{duration:170,easing:'ease-out'})
  }
- last=i;if(read)stopReading();
+ last=i;
  $('title').textContent=d[1];$('copy').textContent=d[2];$('when').textContent=losses.includes(i)?'Mass extinction · '+age(d[0]):'Stop '+(i+1)+' / 19 · '+age(d[0]);
  $('when').style.color=losses.includes(i)?'#ffab8a':'';
  $('hint').textContent=i<2?'Drag to turn the cloud':i<5?'Drag to tilt the disk':i===6||i===17?'Tap ↻ Impact for slow motion':'Drag to spin the globe';
@@ -71,13 +71,12 @@ function seek(v){
 
  if(t===18&&playing)pause()
 }
-function stopReading(){if(window.speechSynthesis)speechSynthesis.cancel();read=false;$('voice').textContent='Listen'}
-$('voice').onclick=()=>{
- if(read)return stopReading();pause();
- const u=new SpeechSynthesisUtterance(age(stops[last][0])+'. '+stops[last][1]+'. '+stops[last][2]);u.rate=.91;u.lang='en-US';read=true;$('voice').textContent='Stop';
- u.onend=u.onerror=()=>{read=false;$('voice').textContent='Listen'};speechSynthesis.speak(u)
-};
-if(!window.speechSynthesis)$('voice').hidden=true;
+const narration=createNarrator('earth',$('voice'),()=>last===18?0:last,pause,(i,f)=>{
+ // Center the event on its caption throughout each recorded explanation.
+ const a=Math.max(0,i-.499),b=Math.min(18,i+.499);
+ aim(quiet?i:a+(b-a)*f);seek(target)
+});
+function stopReading(){narration.stop()}
 $('play').onclick=()=>{if(playing)return pause();stopReading();if(target>=18){aim(0);seek(0)}else seek(target);playing=true;$('play').textContent='Ⅱ Pause'}
 $('replay').onclick=()=>{
  const lunar=last===6;
@@ -111,7 +110,7 @@ bar.onkeydown=e=>{
 $('dots').innerHTML=stops.map((d,i)=>`<i style="left:${100*i/18}%" class="${losses.includes(i)?'loss':''}"></i>`).join('');
 function openPanel(html){pause();stopReading();$('inside').innerHTML=html;dialog.showModal();dialog.scrollTop=0}
 $('wonder').onclick=()=>openPanel('<h2>'+stops[last][3]+'</h2><p>'+stops[last][4]+'</p><button data-n="'+Math.min(18,last+1)+'">'+(last===18?'Back to Earth':'Next stop')+'</button>');
-$('guide').onclick=()=>openPanel(`<h2>Explore time</h2><p>Slide in either direction. Orange dots mark the five big extinctions. Play takes about two minutes. Drag the sky to change your view.</p><p>Tap ↻ Impact at the Moon or asteroid stop to replay the collision slowly. The dates hold during the impact close-ups. The asteroid, plume and shock front are enlarged for visibility. These are illustrations of possible events. Dates are approximate. Sizes, distances and speeds are changed for visibility. The early landscapes, impacts and drifting continents are illustrations, not measured maps. Today’s plate outlines use mapped data.</p>
+$('guide').onclick=()=>openPanel(`<h2>Explore time</h2><a href="../science/transcript.html#earth">Transcript ↗</a><p>Slide in either direction. Orange dots mark the five big extinctions. Play takes about two minutes. Drag the sky to change your view.</p><p>Tap ↻ Impact at the Moon or asteroid stop to replay the collision slowly. The dates hold during the impact close-ups. The asteroid, plume and shock front are enlarged for visibility. These are illustrations of possible events. Dates are approximate. Sizes, distances and speeds are changed for visibility. The early landscapes, impacts and drifting continents are illustrations, not measured maps. Today’s plate outlines use mapped data.</p>
 ${stops.map((s,i)=>`<button data-n="${i}">${s[1]} <small>${s[0]===0?'Today':s[0]+' Ma'}</small></button>`).join('')}
 <p>Ma means million years ago.</p><h2>Sources & credits</h2>
 ${[['NASA · Birth of the Sun','https://science.nasa.gov/sun/facts/'],['NASA · Moon formation','https://science.nasa.gov/moon/formation/'],['NASA · Chicxulub and the dust cloud','https://science.nasa.gov/earth/earth-observatory/sediment-swirls-off-the-yucatan-149114/'],['NASA · Rising oxygen','https://astrobiology.nasa.gov/news/aerobic-nitrogen-cycling-at-the-surface-of-paleoproterozoic-oceans/'],['USGS · Pangaea','https://www.usgs.gov/faqs/what-was-pangea'],['Curtin University · Mass extinctions','https://wa-oigc.curtin.edu.au/wp-content/uploads/sites/6/2024/04/Mass-Extinctions-Teaching-Resource.pdf'],['Earth, cloud and Moon maps · Three.js examples','https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets'],['PB2002 · Peter Bird, Hugo Ahlenius / Nordpil. Simplified boundaries','https://github.com/fraxen/tectonicplates'],['Open Data Commons Attribution 1.0','https://opendatacommons.org/licenses/by/1-0/'],['Cover · NASA Apollo 17','https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg']].map(a=>`<a target="_blank" rel="noopener" href="${a[1]}">${a[0]}</a>`).join('')}`);
