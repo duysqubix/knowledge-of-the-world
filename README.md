@@ -4,13 +4,19 @@ Short, interactive tutorials for curious people. Search the collection by topic 
 
 [Open the interactive library](https://duysqubix.github.io/knowledge-of-the-world/)
 
+[Kids’ science question checklist](QUESTIONS.md) · 20 questions for ages 6–10, organized by subject.
+
+## Why does the Moon change shape?
+
+[Fly from Earth into space](https://duysqubix.github.io/knowledge-of-the-world/tutorials/moon/) and see why the Moon looks different as it orbits Earth. Scrub through the phases and compare the same moment from both viewpoints.
+
 ## How Earth was made
 
 [Travel through 4.6 billion years](https://duysqubix.github.io/knowledge-of-the-world/tutorials/earth/) in 19 stops. Drag the sky or globe, move the timeline or press Play. Try finding the third orbit before the camera moves in. Use Explore for the science sources and limits of the model.
 
 ## How Pokémon cards are made
 
-[How Pokémon cards are made](tutorials/pokepress/) follows a Pokémon card from the design studio through the printing press to a buyer. It takes about eight minutes to explore all nine chapters.
+[Run the live factory](https://duysqubix.github.io/knowledge-of-the-world/tutorials/pokepress/). Tilt the original sample, separate its layers and run it through printing, cutting and packing. The companion guide follows a Pokémon card from the design studio through the printing press to a buyer. It takes about eight minutes to explore all nine chapters.
 
 - Switch printing inks on and off and inspect an uncut sheet.
 - Compare the same Pokémon as a holo and reverse holo. See how the white ink mask controls the shine.

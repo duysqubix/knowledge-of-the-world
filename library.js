@@ -25,15 +25,55 @@ function link(href, label, name) {
   return a;
 }
 
+const allTopics=window.TUTORIALS.flatMap(t=>t.slug!=='science'?[t]:t.chapters.map(ch=>{
+  const content=science.get(ch.hash);
+  return {...t,slug:'science-'+ch.hash,lesson:ch.hash,category:ch.category,title:ch.title,
+    description:content?.steps[0][1]||t.description,keywords:['kids','science',...((content?.steps||[]).flat())],chapters:[]}
+}));
+const pathFor=t=>t.lesson?'tutorials/science/index.html#'+t.lesson:'tutorials/'+t.slug+'/index.html';
+const categories=['All','Space','Your Body','Animals','Earth and Weather','Everyday Mysteries','Space & Earth','Manufacturing'];
+let category='All';
+const nav=document.querySelector('#categories');
+for(const text of categories){
+ const b=el('button','filter',text==='Space & Earth'?'Earth history':text);
+ b.setAttribute('aria-pressed',text===category);
+ b.onclick=()=>{category=text;for(const pill of nav.children)pill.setAttribute('aria-pressed',pill===b);render()};
+ nav.append(b)
+}
+const kids=allTopics.filter(t=>t.lesson||t.slug==='moon'),checkedKey='knowledge-world:explored';
+let done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem(checkedKey)||'[]'))}catch{}
+function total(){document.getElementById('total').textContent=kids.filter(t=>done.has(t.slug)).length+' / '+kids.length}
+for(const name of categories){
+ const subset=kids.filter(t=>t.category===name);
+ if(!subset.length)continue;
+ const section=el('section','topicGroup');section.append(el('h3','',name));
+ for(const topic of subset){
+  const row=el('div','task'),tick=el('input','');tick.type='checkbox';tick.checked=done.has(topic.slug);
+  tick.setAttribute('aria-label','Explored · '+topic.title);
+  tick.onchange=()=>{
+   if(tick.checked)done.add(topic.slug);else done.delete(topic.slug);
+   try{localStorage.setItem(checkedKey,JSON.stringify([...done]))}catch{}
+   total()
+  };
+  row.append(tick,link(pathFor(topic),topic.title,''));section.append(row)
+ }
+ document.querySelector('#questions').append(section)
+}
+total();
 function item(tutorial) {
   const {title,slug,description,category,minutes,chapters,images} = tutorial;
   const dir = 'tutorials/' + slug + '/';
-  const path = dir + 'index.html';
+  const path=pathFor(tutorial);
   const card = el('article', 'tutorial');
   const section = el('div', 'feature');
   const cover = link(path, '', 'cover');
   cover.setAttribute('aria-label', 'Open ' + title);
-  if (images.length) {
+  if(tutorial.lesson&&science.has(tutorial.lesson)){
+    const preview=el('canvas','preview'),data=science.get(tutorial.lesson);
+    preview.width=640;preview.height=400;cover.append(preview);
+    try{paintLesson(preview,data,2.6,data.control[3])}catch{cover.textContent=title}
+  }else if (images.length) {
     const stack = el('div','stack stack-' + images.length);
     for (const src of images.slice(0,3)) {
       const img = el('img','coverImage');
@@ -96,7 +136,8 @@ function render() {
   const onlySaved = saved.getAttribute('aria-pressed') === 'true';
   document.querySelector('#title').textContent = onlySaved ? 'Saved tutorials' : 'Interactive tutorials';
   const terms = plain(query.value).split(' ');
-  const entries = window.TUTORIALS.filter(t => {
+  const entries = allTopics.filter(t => {
+    if(category!=='All'&&t.category!==category)return false;
     if (onlySaved && !bookmarks.has(t.slug)) return false;
     const content = plain([t.title,t.description,t.category,t.slug,...t.keywords,...t.chapters.map(c => c.title)].join(' '));
     return terms.every(term => content.includes(term));
@@ -110,7 +151,7 @@ function render() {
     empty.append(el('p','',noneSaved?'Use the bookmark beside a tutorial to keep it here.':'Try a shorter search or browse the full collection.'));
     const reset = el('button','primary','Show all tutorials');
     reset.onclick = () => {
-      query.value='';
+      query.value='';nav.firstElementChild.click();
       saved.setAttribute('aria-pressed','false');
       render();
       query.focus();

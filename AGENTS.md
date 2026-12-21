@@ -16,3 +16,13 @@ Keep new lessons in this collection unless the requester specifies another desti
 - Link sources for factual claims. Distinguish measured data from illustrative models. Credit outside assets and preserve their notices.
 - Use a lesson-specific storage key for browser progress. Keep each lesson functional when storage is unavailable.
 - Run `node manage.mjs check`, then test search, chapter links, main interactions, reset states and the way back to the library. The checker covers direct references and syntax. Dynamically computed URLs and interactions need a browser test.
+
+## Interactive style
+
+- Build the main lesson around a live visual model. Give the learner direct control over the change being explained and show the result immediately.
+- For processes, keep the subject in view as it changes. Support continuous forward and backward scrubbing, pause, replay and meaningful intermediate states. For other topics choose an interaction that fits the question.
+- Design polished visuals specific to the subject. Keep the main interaction easy to use on a phone, with short explanations, optional depth, keyboard access and reduced motion. Verify the experience on a small viewport.
+
+## Kids’ science series
+
+The 20-question checklist lives in QUESTIONS.md. Short lessons share the player in tutorials/science and have permanent links using #question-id. Keep their category, title and id aligned across catalog.js, the lesson module, the sequence in player.js and QUESTIONS.md. Give each question one big idea, an animated watch-through of 3–5 minutes for ages 6–10, optional controls and source links. The Moon lesson uses a dedicated 3D renderer in tutorials/moon.

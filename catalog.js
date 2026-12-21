@@ -1,5 +1,63 @@
 window.TUTORIALS = [
   {
+    "slug": "moon",
+    "title": "Why does the Moon change shape?",
+    "category": "Space",
+    "minutes": 3,
+    "description": "Fly from the mountains into space and back. Move the Moon around Earth to see how sunlight turns a crescent into a full Moon.",
+    "keywords": [
+      "lunar",
+      "orbit",
+      "phase",
+      "sun",
+      "sunlight",
+      "sky",
+      "astronomy",
+      "waxing",
+      "waning",
+      "eclipse",
+      "crescent",
+      "shadow"
+    ],
+    "chapters": [
+      {
+        "title": "New Moon",
+        "hash": "phase-0"
+      },
+      {
+        "title": "Waxing crescent",
+        "hash": "phase-1"
+      },
+      {
+        "title": "First quarter",
+        "hash": "phase-2"
+      },
+      {
+        "title": "Waxing gibbous",
+        "hash": "phase-3"
+      },
+      {
+        "title": "Full Moon",
+        "hash": "phase-4"
+      },
+      {
+        "title": "Waning gibbous",
+        "hash": "phase-5"
+      },
+      {
+        "title": "Last quarter",
+        "hash": "phase-6"
+      },
+      {
+        "title": "Waning crescent",
+        "hash": "phase-7"
+      }
+    ],
+    "images": [
+      "cover.svg"
+    ]
+  },
+  {
     "slug": "earth",
     "title": "How Earth was made",
     "category": "Space & Earth",
@@ -55,7 +113,7 @@ window.TUTORIALS = [
     "title": "How Pokémon cards are made",
     "category": "Manufacturing",
     "minutes": 8,
-    "description": "Follow a card from the design desk to the shop counter. Mix printing inks, build a holographic finish and see how rare cards get into packs.",
+    "description": "Run a miniature printing press. Tilt the foil, change the inks and open a pack. Explore real Pokémon cards from Scarlet & Violet—151 in nine labs.",
     "keywords": [
       "PokéPress",
       "trading cards",
@@ -118,6 +176,114 @@ window.TUTORIALS = [
       "cards/198.webp",
       "cards/199.webp",
       "cards/200.webp"
+    ]
+  },
+  {
+    "slug": "science",
+    "title": "Kids’ science",
+    "category": "Ages 6–10",
+    "minutes": 3,
+    "description": "Explore everyday science questions, one idea at a time.",
+    "keywords": [
+      "science"
+    ],
+    "images": [],
+    "chapters": [
+      {
+        "title": "Why is the sky blue?",
+        "hash": "sky",
+        "category": "Space"
+      },
+      {
+        "title": "How high could you jump on Mars?",
+        "hash": "mars",
+        "category": "Space"
+      },
+      {
+        "title": "How big is the Sun, really?",
+        "hash": "sun",
+        "category": "Space"
+      },
+      {
+        "title": "Where does food go after you swallow it?",
+        "hash": "swallow",
+        "category": "Your Body"
+      },
+      {
+        "title": "Why do we burp?",
+        "hash": "burp",
+        "category": "Your Body"
+      },
+      {
+        "title": "Why do you get goosebumps?",
+        "hash": "goosebumps",
+        "category": "Your Body"
+      },
+      {
+        "title": "How do your eyes see color?",
+        "hash": "eyes",
+        "category": "Your Body"
+      },
+      {
+        "title": "How do chameleons change color?",
+        "hash": "chameleon",
+        "category": "Animals"
+      },
+      {
+        "title": "How do fish breathe underwater?",
+        "hash": "fish",
+        "category": "Animals"
+      },
+      {
+        "title": "Which animal is strongest for its size?",
+        "hash": "strength",
+        "category": "Animals"
+      },
+      {
+        "title": "Why do some animals glow in the dark?",
+        "hash": "glow",
+        "category": "Animals"
+      },
+      {
+        "title": "Where does rain come from?",
+        "hash": "rain",
+        "category": "Earth and Weather"
+      },
+      {
+        "title": "What makes thunder so loud?",
+        "hash": "thunder",
+        "category": "Earth and Weather"
+      },
+      {
+        "title": "Why do volcanoes erupt?",
+        "hash": "volcano",
+        "category": "Earth and Weather"
+      },
+      {
+        "title": "How does a dinosaur become a fossil?",
+        "hash": "fossil",
+        "category": "Earth and Weather"
+      },
+      {
+        "title": "Why does ice float?",
+        "hash": "ice",
+        "category": "Everyday Mysteries"
+      },
+      {
+        "title": "How do magnets stick?",
+        "hash": "magnets",
+        "category": "Everyday Mysteries"
+      },
+      {
+        "title": "What is sound, actually?",
+        "hash": "sound",
+        "category": "Everyday Mysteries"
+      },
+      {
+        "title": "Where do rainbows come from?",
+        "hash": "rainbow",
+        "category": "Everyday Mysteries"
+      }
     ]
   }
 ];
