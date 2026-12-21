@@ -38,11 +38,12 @@ function adjust(){
  $('value').textContent=v+(suffix?(suffix==='%'?'':' ')+suffix:'');dirty=true
 }
 function init(){
- const key=location.hash.slice(1);
+ const [key,part]=location.hash.slice(1).split('/');
  if(key==='moon'){location.replace(url(key));return}
  data=science.get(key)||science.get('sky');
  if(dialog.open)dialog.close();
- silence();t=goal=last=0;i=-1;dirty=true;speed=1;$('speed').textContent='1×';
+ const start=science.has(key)&&/^[1-8]$/.test(part)?Number(part)-1:0;
+ silence();t=goal=start;last=0;i=-1;dirty=true;speed=1;$('speed').textContent='1×';
  document.title=data.title+' · Kids’ science';
  $('subject').textContent=data.group+'   /   Kids’ science';
  $('question').textContent=data.title;
