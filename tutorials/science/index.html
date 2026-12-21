@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1222">
+<title>Kids’ science · Knowledge of the World</title>
+<link rel="stylesheet" href="science.css">
+<body>
+<header><a href="../../index.html">‹ Library</a><button id="list">All questions</button><button id="sources">Sources</button></header>
+<main>
+<section id="copy">
+<small id="subject"></small>
+<h1 id="question"></h1>
+<div id="message"><h2 id="step"></h2><p id="words"></p>
+<button id="voice">Listen</button></div>
+</section>
+<section id="visual">
+<canvas width="1280" height="800" id="model" role="img"></canvas>
+<div id="experiment">
+<label for="variable" id="parameter"></label><output id="value"></output>
+<input id="variable" type="range"><button id="reset" aria-label="Reset experiment">Reset</button>
+</div>
+</section>
+<section id="player" aria-label="Lesson playback">
+<div class="row">
+<button id="play">Ⅱ Pause</button><button id="prev" aria-label="Previous part">‹</button>
+<output id="time"></output>
+<button id="next" aria-label="Next part">›</button><button id="speed" aria-label="Speed">1×</button>
+</div>
+<input id="timeline" type="range" min="0" max="8" value="0" step="any" aria-label="Lesson time">
+<div id="parts"></div>
+</section>
+</main>
+<footer><button id="again">↻ Start over</button><a id="after"></a></footer>
+<dialog id="sheet"><form method="dialog"><button aria-label="Close">×</button></form><h2 id="heading"></h2><section id="body"></section></dialog>
+<script src="draw.js"></script>
+<script src="space.js"></script>
+<script src="body.js"></script>
+<script src="animals.js"></script>
+<script src="weather.js"></script>
+<script src="everyday.js"></script>
+<script src="player.js"></script>
+</body></html>
