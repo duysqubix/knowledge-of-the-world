@@ -117,7 +117,7 @@ function item(tutorial) {
     if (saved.getAttribute('aria-pressed') === 'true') render();
   };
   const track=tutorial.lesson||slug;
-  if(tutorial.lesson||['moon','earth','pokepress'].includes(track)){
+  if(Object.hasOwn(window.recordings||{},track)){
     const transcript=link('tutorials/science/transcript.html#'+track,'Transcript','transcript');
     transcript.setAttribute('aria-label','Transcript · '+title);
     actions.append(transcript)
