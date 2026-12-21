@@ -35,6 +35,8 @@ function track(points,p){
 }
 function marker(c,x,y,x2,y2,name,color){
  line(c,x,y,x2,y2+3,color,2);circle(c,x,y,4,color);
+ c.save();c.font='600 23px Inter,system-ui,sans-serif';const width=c.measureText(name).width;
+ box(c,x2<x?x2-3:x2-width-4,y2-32,width+8,29,7,'#0c1a30ed');c.restore();
  label(c,name,x2,y2-17,23,color,x2<x?'left':'right')
 }
 function head(c){
@@ -249,7 +251,7 @@ lesson({id:'goosebumps',title:'Why do you get goosebumps?',group,control:['Nerve
  const xs=[166,418,670],base=221;
  const title=['Cold air','Hair follicle','Nerve impulse','Muscle contracts','Hairs rise','Air caught in fur','A musical chill','Muscles relax'][i];
  c.lineJoin=c.lineCap='round';
- label(c,title,400,31,26,white);
+ label(c,s===0?'Relaxed muscle':title,400,31,26,white);
  for(let k=0;k<6;k++){
   const x=830-(t*220+k*177)%1020,y=70+16*(k%3);
   if(i===6){label(c,'♫',x,y+16*sin(t*8+k),26,gold);continue}
@@ -318,10 +320,10 @@ lesson({id:'eyes',title:'How do your eyes see color?',group,control:['Light wave
  ['A pattern of signals','Yellow light can wake up both medium and long wavelength cones quite strongly. Short wavelength cones hardly respond. The pattern across all three is a clue to the color.'],
  ['A message to your brain','The retina compares signals from different cones. Messages travel along the optic nerve to the brain. Your brain uses those clues to build the colors you see.'],
  ['Why colors fade at night','In dim light, other sensors called rods do most of the work. They pick up faint light well. Without much help from cones, colors become harder to tell apart.']
- ],draw(c,t,v){
+ ],draw(c,t,v,light){
  const scan=ease((t-.7)/.4)*(1-ease((t-1.81)/.48))+.8*ease((t-3.75)/.45)*(1-ease((t-4.8)/.35));
- const wavelength=mix(v,434+211*(.5-.5*cos(TAU*(t-1))),scan*.9);
- const day=1-ease((t-7.03)/.8)*.91;
+ const wavelength=light!==undefined?v:mix(v,434+211*(.5-.5*cos(TAU*(t-1))),scan*.9);
+ const day=light??1-ease((t-7.03)/.8)*.91;
  const hue=wavelength<490?mix(270,182,(wavelength-420)/70):wavelength<560?mix(182,78,(wavelength-490)/70):mix(78,0,clamp((wavelength-560)/79));
  const color='hsl('+hue+' 98% 64%)';
  const strengths=[443,534,565].map((peak,i)=>day*exp(-.5*((wavelength-peak)/[27,41,50][i])**2));
@@ -332,7 +334,7 @@ lesson({id:'eyes',title:'How do your eyes see color?',group,control:['Light wave
  circle(c,400,185,123,'#ae4c53');
  circle(c,400,185,115,gradient(c,356,77,418,310,'#144268','#0b1a36','#244568'),'#ffa881',7);
  shape(c,'M288 111 Q225 185 288 260 Q309 248 309 185 Q310 124 288 111Z','#75d8ff87','#d7f9ff',5);
- for(const d of [-1,1])line(c,300,185+d*84,300,185+d*(35-13*(1-day)),mint,12);
+ for(const d of [-1,1])line(c,300,185+d*84,300,185+d*(35+13*(1-day)),mint,12);
  oval(c,335,185,25,70,'#97d3ed');oval(c,339,185,16,66,'#d7f5ff');
  c.save();c.globalAlpha=.37+.63*day;
  for(const d of [-1,0,1]){
@@ -366,4 +368,30 @@ lesson({id:'eyes',title:'How do your eyes see color?',group,control:['Light wave
   if(val>.005)box(c,x+56,420,160*val,18,9,col)
  }
 }});
+
+if(typeof experiment==="function"){
+experiment('swallow','Follow a bite',[
+ ['Food journey',0,699,234,v=>['Mouth','Food pipe','Stomach','Small intestine','Small intestine','Large intestine','Rectum'][floor(v/100)]],
+ ['Pieces',4,19,12,'']],
+ [['Swallow',144,6],['Mix',255,12],['Absorb',445,15]],
+ (p,n)=>['Chewing breaks food apart. Slide forward to watch the bite move, or tap an organ.','The food pipe squeezes behind your bite. It can push food along even when you lie down.','Muscles mix the pieces with juices. The stomach sends out a little at a time.','Food is turning into tiny building blocks. Look for the gold dots.','Tiny folds take in nutrients. Some pass into your blood while leftovers keep moving.','The larger outer tube collects water. Follow the blue drops moving out.','Waste waits here until you go to the bathroom. The real journey can take a day or more.'][floor(p/100)],
+ (c,s,p,n)=>science.get('swallow').draw(c,p/100,n),
+ (x,y,set)=>{if(x<360)set(0,y<104?40:y<188?150:y<265?245:y>408?655:x<137||x>295||y<302?560:450);else set(0,y*1.398)});
+experiment('burp','Trace a bubble',[['Air bubbles',2,12,9,''],['Trip',0,700,420,p=>p<210?'Going down':p<500?'Inside':p<665?'Going up':'Out']],
+ [['Gulp',4,110],['Stretch',12,465],['Burp',12,618]],
+ (n,p)=>p<210?'Air can hitch a ride when you swallow. Slide the trip forward and watch the rings open.':p<500?'Compare two bubbles with twelve. More gas stretches the stomach. Watch the lower ring as you move toward a burp.':p<665?'The ring relaxes. Air travels up the same tube the food went down.':'The gas escapes through your mouth. The stomach can relax again.',
+ (c,s,n,p)=>science.get('burp').draw(c,p/100,n),(x,y,set)=>set(1,x*7/8));
+experiment('goosebumps','Raise the hairs',[['Nerve signal',0,100,64,'%'],['Hair cover',0,1,0,v=>v?'Thick fur':'Sparse']],
+ [['Relax',0,0],['Chill',86,0],['Add fur',86,1]],
+ (v,fur)=>v<8?'The red muscle is relaxed. Drag up on the hairs and look just below the skin.':fur?'Raised fur traps a layer of air that slows heat loss. Compare it with our sparse hair at the same signal strength.':'A nerve tells each tiny red muscle to shorten. It tips the hair upright and pulls the skin into a bump. Try adding fur.',
+ (c,s,v,fur)=>science.get('goosebumps').draw(c,(fur?5.1:4.1)+.49*(.5-.5*cos(s*2)),v/1.2),
+ (x,y,set)=>set(0,(390-y)/3));
+experiment('eyes','Mix light signals',[['Wavelength',420,680,530,' nm'],['Light level',0,100,93,'%']],
+ [['Blue',455,100],['Yellow',580,100],['Dim',580,7]],
+ (v,l)=>l<15?'In very dim light the cone signals fade. Rods help us see shapes, but tell us little about color.':
+ 'Sweep left to right across the eye. '+(v<485?'Short waves excite the short-wave cones most here.':v<595?'Notice how two or more bars can rise together. Your brain compares their signals.':'The long-wave cones respond more than the other two.')+' Lower the light. What changes?',
+ (c,s,v,l)=>science.get('eyes').draw(c,6+s*.25,v,l/100),
+ (x,y,set)=>set(0,420+260*x/800));
+
+}
 })();

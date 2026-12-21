@@ -50,3 +50,28 @@ p{margin:5px 0 0;font-size:clamp(.92rem,3.7vw,1.08rem);line-height:1.4}
 @media(min-width:881px) and (orientation:landscape){#parts button{font-size:.9rem}#message{min-height:220px}}
 @media(max-width:880px),(orientation:portrait){#message{min-height:153px}}
 @media(max-height:710px) and (orientation:portrait){#message{min-height:128px}}
+
+footer{flex-wrap:wrap}footer #transcript{font-size:.82rem;color:var(--mint)}
+[hidden]{display:none!important}
+#tabs{order:1;display:flex;border:1px solid var(--line);border-radius:14px;background:#0a1425;padding:3px;margin-bottom:22px}
+#tabs button{flex:1;min-height:37px;background:transparent;border:none;border-radius:11px;padding:0 6px;font-size:.87rem}
+#tabs button[aria-pressed=true]{color:#092420;background:var(--mint)}
+#lab{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;padding:14px 0 0}
+#lab label{display:block;font-size:.84rem;font-weight:550}
+#lab output{float:right;color:var(--mint)}
+#lab .choices{display:flex;gap:6px;grid-column:1/-1;flex-wrap:wrap}
+.choices button{font-size:.82rem;min-height:40px;padding:0 14px}
+.choices button[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
+.choices button:last-child{margin-left:auto}
+.exploring #step{padding:0}
+.exploring #model{touch-action:none;cursor:crosshair}
+.exploring main{grid-template-rows:auto}
+.exploring #message{min-height:0}
+#lab input:focus-visible{outline-offset:1px}
+@media(max-width:880px),(orientation:portrait){
+ #tabs{margin:0 0 2px}#tabs button{min-height:34px;font-size:.8rem}
+ #lab{gap:5px 14px}#lab label{font-size:.78rem}
+ #lab output{display:block;float:none}
+ .choices button{font-size:.78rem;padding-inline:10px}
+ #message{min-height:126px}#step{padding-right:85px}
+}

@@ -331,5 +331,79 @@ lesson({id:'sun',title:'How big is the Sun, really?',group:'Space',control:['Mag
   tag(c,400,460,t<5?(zoom>1.001?'Enlarged view • same ratio':'Same scale • moved together'):t<6?'2 × 2 × 2 = 8':'≈ 1,300,000 Earth volumes','#8fe8ff',24)
  })
  }});
+
+if(typeof experiment==="function"){
+// Drag the solar disk. The optical path through a thin shell grows near the horizon.
+experiment('sky','Move the Sun',[['Sun height',0,80,52,'°'],['Air',0,100,100,'%']],
+ [['Noon',76,100],['Sunset',2,100],['No air',32,0]],
+ (h,a)=>a===0?'Even with the Sun up, space looks black. Add some air. Where do you see blue appear?':
+ h<12?'At a low angle, sunlight passes through more air. Blue scatters out of the direct beam, leaving warmer colors. Try removing the air.':
+ 'Drag the Sun down toward the mountains. Follow the sparkling blue paths. Air sends some blue light sideways into your eyes, even when you face away from the Sun.',
+ (c,s,h,a)=>{
+  const angle=h*PI/180,path=1/Math.sqrt(.009+sin(angle)**2),air=a/100;
+  const warm=1-Math.exp(-air*Math.max(0,path-1.4)*.39);
+  const x=147+h*4.9,y=350-3.48*h;
+  stars(c,s*.15);
+  fade(c,air**.55,()=>{
+   box(c,0,0,800,500,0,gradient(c,0,365,'#092970','#217be6','#5ebfff','#ccefff'));
+   fade(c,warm,()=>box(c,0,0,800,500,0,gradient(c,0,365,'#261e53','#70558a','#f18360','#ffc15b')))
+  });
+  glow(c,x,y,174,'#ffc57c');glow(c,x,y,78,'#fff6bf');circle(c,x,y,33,'#fffde5');
+  fade(c,warm,()=>circle(c,x,y,33,'#ff9439'));
+  fade(c,air,()=>{
+   for(let i=0;i<17;i++){
+    const u=40+hash(i+2)*700,w=92+hash(i+342)*191,q=cycle(s*.34+hash(i));
+    const px=q<.52?mix(x,u,q/.52):u+(q-.52)*210*cos(i*1.39),py=q<.52?mix(y,w,q/.52):w+(q-.52)*210*sin(i*1.39);
+    line(c,x,y,u,w,'#fff0ca25',2);
+    line(c,u,w,u+100*cos(i*1.39),w+100*sin(i*1.39),'#9feeef7c',2);
+    circle(c,px,py,q<.52?3:5,q<.52?'#fffde1':'#adffff')
+   }
+  });
+  ridge(c,362,62,'#344679',16);ridge(c,387,49,'#182d51',42);
+  box(c,0,407,800,94,0,gradient(c,407,94,'#426992','#142844'));
+  for(let j=0;j<90;j++){
+   const y0=411+hash(j)*90,x0=x+sin(j*9+s)*(.6*(y0-400));
+   line(c,x0-12,y0,x0+16,y0,warm>.5?'#ffb37b99':'#c3e9ff77',2)
+  }
+  tag(c,410,452,air===0?'No air • no scattered light':warm>.5?'Long path • warmer light':'Short path • blue sky','#fff',26);
+  tag(c,142,41,'Drag the Sun','#aef5ed',24)
+ },(x,y,set)=>set(0,(350-y)/3.48));
+
+}
+
+if(typeof experiment==="function"){
+experiment('mars','Freeze a jump',[['Jump on Earth',10,60,30,' cm'],['Mars flight',0,100,50,'%']],
+ [['Lift off',30,0],['Earth lands',30,38],['Mars peak',30,50]],
+ (v,f)=>{
+  const speed=Math.sqrt(2*9.81*v/100),dt=speed*2*f/371;
+  return 'At '+dt.toFixed(2)+' seconds, '+(f===0?'both jumpers leave the ground at the same speed. Drag across the sky to move time forward.':f<38?'both pairs of boots are in the air. The greater pull on Earth slows the climb sooner.':f<51?'the Earth jumper is back down. The Mars jumper is '+(f===50?'at the top!':'still rising!'):'the Earth jumper has landed. Gravity brings the Mars jumper back down too.')+' The same push gives peaks of '+v+' cm and '+round(v*9.81/3.71)+' cm.'
+ },
+ (c,s,v,f)=>science.get('mars').draw(c,4+(1+.07+.80*f/100-.2)/4,v),
+ (x,y,set)=>set(1,x/8));
+experiment('sun','Build a star',[['Width in Earths',1,109,10,'×'],['Turn the grid',0,90,24,'°']],
+ [['Earth',1,0],['Double',2,30],['Our Sun',109,45]],
+ (d,a)=>'Turn the grid to see depth. A ball '+d+' Earth diameter'+(d===1?'':'s')+' wide has '+(d**3).toLocaleString('en-US')+' Earth volume'+(d===1?'':'s')+'. '+(d<109?'Try doubling the width. How many times bigger is the space inside?':'The Sun is about this wide. We’re measuring space, ignoring gaps between balls.'),
+ (c,s,d,a)=>{
+  stars(c,s*.06);
+  const r=174,x=405,y=244,angle=a*PI/180;
+  sunDisk(c,x,y,r,s*.07);
+  c.save();c.beginPath();c.arc(x,y,r,0,TAU);c.clip();
+  for(let j=-3;j<=3;j++){
+   const off=j*r/4,len=Math.sqrt(r*r-off*off);
+   c.beginPath();c.ellipse(x,y+off*cos(angle),len,Math.max(.1,len*sin(angle)),0,0,TAU);
+   c.lineWidth=2;c.strokeStyle='#fffa';c.stroke()
+  }
+  c.restore();
+  const w=348/d;
+  for(let i=0;i<d;i++){
+   const q=x-r+w*(i+.5);
+   if(d<14)earthDisk(c,q,y,w*.48,s*.08);
+   else circle(c,q,y,w*.48,i%2?'#164d89':'#95f5eb','#081533',.8)
+  }
+  tag(c,400,36,d+' across','#fff',26);
+  tag(c,400,460,d+' × '+d+' × '+d+' = '+(d**3).toLocaleString('en-US'),'#90f4eb',27)
+ },(x,y,set)=>set(0,1+108*clamp((x-231)/348)));
+
+}
 })();
 

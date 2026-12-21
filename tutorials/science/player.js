@@ -5,30 +5,13 @@ const order=['sky','moon','mars','sun','swallow','burp','goosebumps','eyes','cha
 const url=id=>id==='moon'?'../moon/index.html':'#'+id;
 const title=id=>id==='moon'?'Why does the Moon change shape?':science.get(id)?.title||'All questions';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let data,playing,speed=1,t=0,goal=0,v,i=-1,last=0,dirty=true,narrate=false,utterance;
+let data,playing,speed=1,t=0,goal=0,v,i=-1,last=0,dirty=true,voice,voiceTime;
+const labView=explorer($,()=>{silence();play(false);dirty=true;i=-1});
 function play(value){
  playing=value;
  $('play').textContent=value?'Ⅱ Pause':goal===8?'↻ Replay':'▶ Play';
- if(narrate&&utterance){
-  if(value)speechSynthesis.resume();else speechSynthesis.pause()
- }
 }
-function silence(){
- if(utterance){utterance=null;speechSynthesis.cancel()}
-}
-function speak(){
- silence();if(!narrate)return;
- const u=new SpeechSynthesisUtterance((i===0?data.title+' ':'')+data.steps[i].join('. '));
- u.rate=.95;u.lang='en-US';utterance=u;
- u.onend=()=>{if(utterance===u)utterance=null};
- u.onerror=()=>{if(utterance===u){narrate=false;utterance=null;$('voice').textContent='Listen'}};
- speechSynthesis.resume();speechSynthesis.speak(u)
-}
-if(!('speechSynthesis' in window))$('voice').hidden=true;
-$('voice').onclick=()=>{
- narrate=!narrate;$('voice').textContent=narrate?'Mute':'Listen';
- if(narrate){if(goal===8){t=goal=0;dirty=true}else speak();play(true)}else silence()
-};
+function silence(){voice?.stop()}
 function pick(n,instant=false){
  silence();goal=Math.max(0,Math.min(8,n));if(instant||reduced)t=goal;
  play(false);dirty=true;
@@ -38,12 +21,20 @@ function adjust(){
  $('value').textContent=v+(suffix?(suffix==='%'?'':' ')+suffix:'');dirty=true
 }
 function init(){
+ labView.close()
  const [key,part]=location.hash.slice(1).split('/');
  if(key==='moon'){location.replace(url(key));return}
  data=science.get(key)||science.get('sky');
+ labView.init(data)
  if(dialog.open)dialog.close();
  const start=science.has(key)&&/^[1-8]$/.test(part)?Number(part)-1:0;
- silence();t=goal=start;last=0;i=-1;dirty=true;speed=1;$('speed').textContent='1×';
+ voice?.destroy();
+ voice=createNarrator(data.id,$('voice'),()=>goal>=8?0:Math.floor(t),()=>play(false),
+  (part,f,seconds,duration)=>{
+   t=goal=part+f;voiceTime=[seconds,duration];dirty=true
+  },'#experiment');
+ $('transcript').href='transcript.html#'+data.id;
+ t=goal=start;last=0;i=-1;dirty=true;speed=1;$('speed').textContent='1×';
  document.title=data.title+' · Kids’ science';
  $('subject').textContent=data.group+'   /   Kids’ science';
  $('question').textContent=data.title;
@@ -66,10 +57,11 @@ function draw(){
   Array.from($('parts').children).forEach((b,n)=>{
    if(i===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')
   });
-  if(playing)speak()
+
  }
- const secs=Math.floor(t*23);
- $('time').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')+' / 3:04';
+ const clock=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
+ $('time').textContent=(voice.active&&voiceTime?voiceTime:[t*23,184]).map(clock).join(' / ');
+ if(!playing&&t===8)$('play').textContent='↻ Replay';
  slider.value=goal;slider.setAttribute('aria-valuetext',data.steps[i][0]+', '+$('time').textContent);
  paintLesson($('model'),data,t,v)
 }
@@ -77,6 +69,7 @@ function tick(now){
  requestAnimationFrame(tick);
  const dt=last?Math.min(.25,(now-last)/1000):0;last=now;
  if(dialog.open||document.hidden)return;
+ if(labView.active){labView.frame(dt,reduced);return}
  if(playing){
   goal=t=Math.min(8,t+dt*speed/23);dirty=true;
   if(t>=8){play(false);silence()}
@@ -86,7 +79,7 @@ function tick(now){
 $('play').onclick=()=>{
  if(playing){play(false);return}
  if(goal>=8){goal=t=0;i=-1}
- if(narrate&&!utterance&&i>=0)speak();
+
  play(true)
 };
 $('prev').onclick=()=>pick(Math.ceil(t-.001)-1,true);
@@ -98,7 +91,7 @@ slider.onkeydown=e=>{
  if(amount){e.preventDefault();pick(goal+amount)}
 };
 knob.oninput=adjust;$('reset').onclick=()=>{knob.value=data.control[3];adjust()};
-$('again').onclick=()=>{i=-1;t=goal=0;silence();play(true);dirty=true};
+$('again').onclick=()=>{labView.close();i=-1;t=goal=0;silence();play(true);dirty=true};
 function panel(name){
  play(false);$('heading').textContent=name;$('body').replaceChildren();dialog.showModal();dialog.scrollTop=0
 }

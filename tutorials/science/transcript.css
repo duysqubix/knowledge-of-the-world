@@ -1,0 +1,37 @@
+@font-face{font-family:Inter;src:url(../pokepress/fonts/inter.woff2);font-weight:400 900;font-display:swap}
+@font-face{font-family:Space;src:url(../pokepress/fonts/space.woff2);font-weight:300 700;font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#95f1d6;--line:#2a3c54;--sub:#bccce1}
+body{margin:0;background:radial-gradient(ellipse 75% 480px at 96% 0%,#1c3354,transparent),#080f1d;color:#f8f9ff;font:16px/1.6 Inter,Arial,sans-serif}
+header,main{width:min(92%,760px);margin:auto}
+header,nav,label{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between;padding:14px 0 36px}
+a,button{cursor:pointer;text-decoration:none;color:inherit;font:600 .9rem Inter,Arial,sans-serif;min-height:44px;display:inline-flex;align-items:center;border:none;background:none;padding:0}
+a:hover,button:hover,small{color:var(--mint)}
+small{font-size:.71rem;letter-spacing:.12em;font-weight:730}
+h1{font:650 clamp(2rem,6vw,3.55rem)/1.08 Space,Inter,sans-serif;letter-spacing:-.045em;margin:14px 0 24px;text-wrap:balance}
+.player{position:sticky;top:0;background:#162539;border:1px solid #324661;border-radius:20px;padding:12px 14px 4px;z-index:1;box-shadow:0 12px 25px #050d1b55}
+audio{width:100%;display:block;color-scheme:light}
+nav{justify-content:space-around;flex-wrap:wrap;gap:0 8px}
+nav a,nav button,label{color:var(--mint);font-size:.84rem}
+label{color:white;gap:4px;cursor:pointer;font-size:.78rem}
+input{accent-color:var(--mint);width:17px;height:17px}
+.hint,footer{font-size:.87rem;color:var(--sub);margin:22px 0}
+section{scroll-margin-top:158px;border-top:1px solid var(--line);padding:15px 18px 20px;border-left:3px solid transparent}
+section.active{background:#102832;border-color:var(--mint);border-radius:0 12px 12px 0}
+h2{margin:0;font:650 1.18rem/1.28 Space,Inter,sans-serif}
+h2 button{width:100%;text-align:left;gap:16px;font:inherit}
+time{font:550 .82rem Inter,Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--mint);min-width:40px}
+section p{color:#d3deef;margin:5px 0 0 56px}
+footer{padding:1rem 0 3rem;text-align:center}
+@media(max-width:540px){section p{margin-left:0}section{padding:10px 12px 18px}nav a,nav button,label{font-size:.75rem}.player{padding:9px 8px 2px}h2 button{gap:8px}}
+@media print{
+ @page{margin:18mm}
+ :root{color-scheme:light}
+ body,section p,small,footer{background:white;color:black;font:12pt/1.42 Georgia,serif}
+ header,.player,.hint,time{display:none}
+ main{width:100%}h1{font-size:23pt}small,footer{font-size:9pt}
+ section,section.active{background:none;border:0;padding:0;margin:0 0 14pt;break-inside:avoid}
+ h2 button{display:block;min-height:0;font:bold 13pt Arial,sans-serif;color:black}
+ section p{margin:4pt 0}footer{padding:0}
+}

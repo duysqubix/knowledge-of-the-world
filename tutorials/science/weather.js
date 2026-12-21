@@ -2,6 +2,7 @@
 (()=>{
 const group='Earth and Weather', {sin,cos,abs,sqrt,floor}=Math;
 const part=x=>x-floor(x),rand=i=>part(sin(i*131.7+2)*4312.3);
+function stream(p){return [603-306*p+31*sin(p*12),341+106*p+3*sin(p*10)]}
 function paint(c,y1,y2,...colors){
  const g=c.createLinearGradient(0,y1,0,y2);
  colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g
@@ -64,7 +65,7 @@ lesson({id:'rain',title:'Where does rain come from?',group,control:['Sun warmth'
  ['Gravity wins','Gravity pulls on every drop. Rising air can carry tiny ones along. When drops grow big enough to fall through the rising air, down comes rain!'],
  ['The journey downhill','Some rain soaks into soil. Some lands on the lake. On the hillside, water runs downhill into streams and rivers that bring it back to the lake.'],
  ['Around again','The Sun can lift water from the lake again. This repeating journey is part of the water cycle. Can you spot where liquid becomes invisible gas?']
- ],draw(c,t,v){
+ ],draw(c,t,v,manual){
  const heat=v/5,rain=.1+.9*ease((t-4.85)*2)*(1-.56*ease(t-6.5)),cx=380+125*ease((t-1)/4)+7*sin(2*t);
  wash(c,'#116597','#5fbde2','#ffe1a2');
  sun(c,103,88,30+heat*16);
@@ -84,28 +85,28 @@ lesson({id:'rain',title:'Where does rain come from?',group,control:['Sun warmth'
  const land=[[256,500]];for(let x=260;x<=800;x+=5)land.push([x,slope(x)]);
  poly(c,[...land,[800,500]],paint(c,270,475,'#95cb76','#2c8b65','#104452'));
  for(let i=0;i<21;i++){const x=432+rand(i)*376;if(abs(x-597)>47)pine(c,x,slope(x)+3,24+rand(i+7)*52,'#124e45')}
- function stream(p){return [603-306*p+31*sin(p*12),341+106*p+3*sin(p*10)]}
+
  for(let i=0;i<90;i++){
   const p=i/90;stroke(c,[stream(p),stream(p+.014)],'#47c9df',7+15*p)
  }
- for(let i=0;i<17;i++){const p=part(t*1.45+i/17);stroke(c,[stream(p),stream(p+.025)],'#d4fffd',2.5)}
- const n=12+heat*35;
+ for(let i=0;i<17;i++){const p=part((manual??t)*1.45+i/17);stroke(c,[stream(p),stream(p+.025)],'#d4fffd',2.5)}
+ const n=12+heat*35,clock=manual??t;
  for(let i=0;i<n;i++){
-  const p=part(i*.391+t*(.23+heat*.32)),x=mix(68+rand(i)*174,cx-86+rand(i)*96,p*p)+14*sin(p*13+i),y=380-252*p;
+  const p=part(i*.391+clock*(.23+heat*.32)),x=mix(68+rand(i)*174,cx-86+rand(i)*96,p*p)+14*sin(p*13+i),y=380-252*p;
   c.globalAlpha=.95*sin(p*Math.PI);circle(c,x,y,2+rand(i)*4,'#c9ffff','#ffffff',1)
  }
  c.globalAlpha=1;
  arrow(c,192,324,209,208,'#d9ffff',4);
  cloud(c,cx,128,.62+.31*ease(t-2.6)+.09*heat);
  for(let i=0;i<155*rain;i++){
-  const p=part(t*3.4+i*.618),x=cx+rand(i)*233-110-p*17,y=mix(171,Math.min(373,slope(x)+17),p);
+  const p=part(clock*3.4+i*.618),x=cx+rand(i)*233-110-p*17,y=mix(171,Math.min(373,slope(x)+17),p);
   c.globalAlpha=.44+.52*rand(i+79);line(c,x,y,x-1.4,y+8,'#d8faff',2.3)
  }
  c.globalAlpha=1;
  if(t<3||t>=7)tag(c,'Evaporation',149,277);
  if(t>=2.8&&t<4)tag(c,'Condensation',cx,133);
  if(t>=4&&t<5.15){
-  const a=part((t-4)*2.1);c.save();c.translate(379,224);
+  const a=part((manual??(t-4))*2.1);c.save();c.translate(379,224);
   circle(c,0,0,97,'#16436dee','#dbfdff',4);
   for(let i=0;i<23;i++)water(c,(rand(i+43)-.5)*132,(rand(i+7)-.5)*110,2+3*rand(i));
   const q=ease(a/.65);water(c,0,-43+71*a,17+6*q);
@@ -128,8 +129,8 @@ lesson({id:'thunder',title:'What makes thunder so loud?',group,control:['Storm d
  ['Why is there a delay?','Light races ahead of sound. Sound takes about five seconds to travel one mile through air. Slide the house farther away. How long is the wait now?'],
  ['A crack or a rumble?','Nearby thunder can sound like a sharp crack. Sound from farther parts of a long lightning bolt reaches you later, stretching the sound into a rumble.'],
  ['Listen from safety','Thunder means lightning is close enough to be dangerous. Get inside a sturdy building right away. Stay inside for at least thirty minutes after the last thunder.']
- ],draw(c,t,v){
- const seconds=part(t*23/30+.025)*30,delay=v*5;
+ ],draw(c,t,v,manual){
+ const seconds=manual??part(t*23/30+.025)*30,delay=v*5;
  const x=112,home=x+v*116,y=330,rad=seconds*116/5,received=seconds>=delay;
  wash(c,'#090c29','#342e60','#926985');
  ridge(c,391,117,'#3b3960',12);ridge(c,404,77,'#262446',9);
@@ -194,7 +195,7 @@ lesson({id:'volcano',title:'Why do volcanoes erupt?',group,control:['Magma stick
  ['A flowing eruption','Runny magma lets bubbles escape more easily. Move the slider to the low end and look at the slope. Magma that reaches the surface is called lava.'],
  ['A burst of ash','Sticky magma can trap gas. Turn the stickiness up. Pressure can build until the magma bursts into tiny pieces. Flying bits of rock and glass form volcanic ash.'],
  ['Two different paths','Compare the long glowing flow with the high ash cloud. Stickiness makes a difference, and so does how much gas the magma contains. Both kinds of eruption can be dangerous.']
- ],draw(c,t,v){
+ ],draw(c,t,v,manual){
  const sticky=(v-1)/4,preview=1-ease(t),rise=preview+ease((t-1.9)*.66),burst=preview+ease((t-4.23)*1.22);
  wash(c,'#111939','#6c5368','#ff9659');sun(c,687,159,46);ridge(c,302,110,'#484266',5);ridge(c,318,80,'#252b44',8);
  const mountain=[[0,312],[91,302],[178,269],[283,222],[357,166],[386,171],[418,171],[439,163],[503,208],[575,249],[682,289],[800,312],[800,500],[0,500]];
@@ -226,7 +227,7 @@ lesson({id:'volcano',title:'Why do volcanoes erupt?',group,control:['Magma stick
   const p=part(t*(.4+rand(i)*.62)+rand(i+8)),x=397+(rand(i+7)-.5)*234;
   circle(c,x,411+(p-.5)*65*sqrt(1-((x-397)/120)**2),3+rand(i+19)*4,'#d33323','#ffbf31',2)
  }
- for(let i=0;i<17;i++){
+ for(let i=0;i<17*(manual??1);i++){
   const p=part(t*(1.24-.69*sticky)+i/17),y=355-p*180;
   if(y<366-rise*205)continue;
   const x=400+10*sin((y-333)*.089)+rand(i)*10;
@@ -241,7 +242,7 @@ lesson({id:'volcano',title:'Why do volcanoes erupt?',group,control:['Magma stick
   stroke(c,[start,pt],'#e33e1a',15);stroke(c,[start,pt],'#ffad25',8);
   const p=part(t*2.9-i*.18);circle(c,mix(start[0],pt[0],p),mix(start[1],pt[1],p),3,'#fff58d')
  }
- const strength=burst*sticky;
+ const strength=burst*sticky*(manual??1);
  c.save();c.globalAlpha=.27+strength*.62;
  for(let i=0;i<56;i++){
   const p=part(t*.66+rand(i)),x=404+(rand(i+13)-.35)*p*(56+178*strength),y=163-p*(47+91*strength);
@@ -321,7 +322,7 @@ lesson({id:'fossil',title:'How does a dinosaur become a fossil?',group,control:[
  ['Crystals keep the shape','Minerals left by the water can grow into crystals inside the bone. They help preserve its shape and even tiny details. This is one way a fossil forms.'],
  ['Rock wears away','Moving water and wind slowly wear away the rock above the bones. This wearing away is erosion. After millions of years, part of a fossil can poke out.'],
  ['A story in stone','A scientist spots a piece of bone and records where it lies. Many finds are just fragments. Even a small piece can tell us about life long ago.']
- ],draw(c,t,v){
+ ],draw(c,t,v,manual){
  const scan=v/100,bury=ease((t-1)/1.05)*130+ease((t-2.55)/1.6)*171;
  const erode=ease((t-6)/1.7),flood=ease((t-.95)*3)*(1-ease((t-2.45)*1.4));
  wash(c,'#175a83','#7bc1c5','#ffdb88');sun(c,134,94,39);
@@ -387,5 +388,32 @@ lesson({id:'fossil',title:'How does a dinosaur become a fossil?',group,control:[
  tag(c,'See through rock  '+roundScan(scan)+'%',399,462)
 }});
 function roundScan(v){return Math.round(v*100)}
+
+if(typeof experiment==="function"){
+experiment('rain','Ride a drop',[['Journey',0,100,20,p=>p<39?'Vapor':p<60?'Cloud':p<80?'Rain':'River'],['Sun warmth',1,5,4,' / 5']],
+ [['Rise',20,5],['Fall',70,3],['Flow',94,2]],
+ (p,h)=>'Follow the gold ring. '+(p<39?'The Sun warms the lake. More warmth can speed evaporation. The dots stand for invisible water vapor.':p<60?'Cooling air turns vapor into tiny drops. Drops join inside a cloud.':p<80?'A bigger drop can fall through the rising air. Follow it toward the hill.':'Gravity carries water downhill toward the lake. Slide back to see where your drop started.'),
+ (c,s,p,h)=>{
+  const t=p<39?1+p/22:p<60?3+(p-39)/10:p<80?5.2+(p-60)/25:6+(p-80)/11;
+  science.get('rain').draw(c,t,h,s);
+  const pos=p<39?[145+327*(p/39)**2,380-248*p/39]:p<60?[472+24*sin(s*2),115]:p<80?[480,139+(p-60)*12]:stream(.34+.66*(p-80)/20);
+  circle(c,...pos,21+3*sin(s*4),null,'#ffe779',5);circle(c,...pos,6,'#fff')
+ },(x,y,set)=>set(0,x/8));
+experiment('thunder','Race the boom',[['Storm distance',1,5,3,' mi'],['Since flash',0,26,12,' s']],
+ [['Flash',3,0],['Arrives',3,15],['Farther',5,15]],
+ (m,d)=>'Hot air expands suddenly and pushes hard on nearby air. That pressure wave makes the boom. '+(d<5*m?'About '+(5*m-d)+' seconds to the house. Move time forward.':'The wave reached the house after about '+5*m+' seconds.')+' In a real storm, stay indoors.',
+ (c,s,m,d)=>science.get('thunder').draw(c,4.1+s*.02,m,d),
+ (x,y,set)=>set(0,(x-112)/116));
+experiment('volcano','Run an eruption',[['Stickiness',1,5,4,' / 5'],['Trapped gas',0,100,85,'%']],
+ [['Flow',1,18],['Fizzy',3,63],['Ash cloud',5,97]],
+ (v,g)=>v<3?'Runny lava can travel far. Gas can escape more easily. Try trapping more gas and thickening the magma.':g<43?'Thick magma alone does not guarantee a big blast. Add trapped gas and watch the ash cloud.':'Expanding bubbles can break thick magma into ash. Lower the gas while keeping the stickiness the same. This model simplifies real eruptions.',
+ (c,s,v,g)=>science.get('volcano').draw(c,5.8+s*.31,v,g/100),
+ (x,y,set)=>set(1,(455-y)/4));
+experiment('fossil','Uncover bones',[['Passage of time',0,80,51,v=>v<10?'Life':v<35?'Burial':v<60?'Minerals':'Erosion'],['See through rock',0,100,38,'%']],
+ [['Bury',24,12],['Minerals',52,76],['Erode',78,0]],
+ (p,v)=>p<10?'Find the dinosaur beside the river. Move time forward to see what can happen after it dies.':p<35?'Sediment covers the bones. Increase the see-through setting to find the skeleton under the riverbed.':p<60?'Water brings dissolved minerals into tiny spaces in bone. Look inside the circle to see crystals form.':'Rock wears away. Set the rock to solid and watch for the first bone to appear. Only part of the skeleton may be visible.',
+ (c,s,p,v)=>science.get('fossil').draw(c,p/10,v),(x,y,set)=>set(1,100-y/5));
+
+}
 })();
 

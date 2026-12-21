@@ -213,11 +213,11 @@ lesson({id:'sound',title:'What is sound, actually?',group,
  ['Louder or softer?','Now watch the size of the wiggles change. Bigger wiggles make stronger pressure changes. We usually hear those as louder sounds, even when the pitch stays the same.'],
  ['The traveling pattern','A sound wave needs matter to carry it. Here the particles are air. Waves can also move through water or solid rock. They cannot cross a perfect vacuum.']
  ],
- draw(c,t,v){
+ draw(c,t,v,volume){
   space(c,'#07192c','#10334d');
   const high=ease((t-5.02)*3)*ease((5.97-t)*3);
-  const freq=v*(1+.43*high),k=TAU*freq/67000;
-  const phase=TAU*(1+v/240)*(t+.43*ease((t-5)*1.03)),amp=(.67+.2*sin(t*TAU*1.4)*ease((t-5.95)*5)*ease((7.1-t)*8));
+  const freq=volume===undefined?v*(1+.43*high):v,k=TAU*freq/67000;
+  const phase=TAU*(1+v/240)*(t+.43*ease((t-5)*1.03)),amp=volume??(.67+.2*sin(t*TAU*1.4)*ease((t-5.95)*5)*ease((7.1-t)*8));
   const motion=x=>amp/k*sin(phase-(x-140)*k),pressure=x=>amp*cos(phase-(x-140)*k);
   label(c,'Speaker',100,55,26,white);label(c,'Air',400,55,26,blue);label(c,'Eardrum',693,55,26,white);
   arrow(c,235,101,590,101,mint,4);
@@ -283,9 +283,9 @@ function rainbowSky(c,t,v){
   }
  }
  box(c,199,20,402,45,23,'#091b37d9');label(c,'Sun behind you  ·  '+v+'° high',400,42,24,gold);
- const angle=42-v;
- label(c,'Bow height  ≈  '+angle+'°',400,460,26,white);
- if(t>5.6){
+ const angle=Math.max(0,42-v);
+ label(c,v>=42?'Below the horizon':'Bow height  ≈  '+angle+'°',400,460,26,white);
+ if(t>5.6&&v<42){
   dash(c,400,cy-42*7.4+4,400,horizon,white);
   dash(c,245,horizon,555,horizon,white);
   circle(c,400,cy-42*7.4,5,white)
@@ -358,4 +358,42 @@ lesson({id:'rainbow',title:'Where do rainbows come from?',group,
   fade(c,ease((t-.76)*4)*ease((5.54-t)*2.3),()=>rainbowDrop(c,t,sun))
  }
 });
+
+if(typeof experiment==="function"){
+experiment('ice','Float or sink',[['Cube density',50,130,92,' % of water'],['Edge length',3,8,5,' cm']],
+ [['Ice',92,5],['Same as water',100,5],['Heavier',119,5]],
+ (d,n)=> (d===92?'Ice is about 92% as dense as fresh water. ':d<100?'This pretend cube is less dense than water. ':'')+
+ (d<100?d+'% of its volume stays below the surface. Try changing the size. The fraction stays the same.':d===100?'The cube can stay suspended anywhere underwater. The two forces balance.':'Even underwater, the upward push cannot balance the weight. The cube sinks until the bottom supports it.'),
+ (c,s,d,n)=>{
+  const a=23*n,y=176;
+  const top=d<100?y-a*(1-d/100)+sin(s*2):d===100?y+25:465-a;
+  box(c,0,0,800,500,0,grad(c,0,0,0,500,'#496c98','#143659','#07142d'));
+  box(c,0,y,800,500-y,0,grad(c,0,y,0,500,'#147da4','#0a2543'));
+  for(let i=0;i<19;i++)poly(c,[[i*50,y],[i*50+20,y],[i*50-120,469],[i*50-150,469]],'#c1f9ff0a');
+  box(c,270-a/2,top,a,a,10,grad(c,195,top,340,top+a,'#efffff','#86e3ff99','#4792c9','#c1efff'),'#ecfeff',4);
+  for(let j=0;j<16;j++)circle(c,270+a*.41*sin(j*24),top+a*(.5+.38*cos(j*13)),1+j%4,'#e8fcff66');
+  line(c,0,y,800,y,'#a7f5ff',3);box(c,0,465,800,35,0,'#203345');
+  label(c,d===92?'Ice':'Test cube',270,53,28,white);
+  label(c,d<100?(100-d)+'% above':d===100?'Suspended':'On the bottom',270,97,25,mint);
+  label(c,'Mass',598,69,24,white);label(c,+(n**3*d/100).toFixed(1)+' grams',598,113,29,mint);
+  arrow(c,515,281,515,281+d*.89,gold,9);arrow(c,679,281,679,281-Math.min(d,100)*.89,mint,9);
+  label(c,'Weight',515,417,23,gold);label(c,'Buoyancy',679,417,23,mint)
+ },(x,y,set)=>set(0,50+80*y/500));
+experiment('magnets','Flip a magnet',[['Gap',0,12,3,' cm'],['Right end facing in',0,3,0,i=>['South','North','Steel','Wood'][i]]],
+ [['Attract',2,0],['Repel',2,1],['Steel',1,2]],
+ (g,k)=>['Opposite poles face each other. They pull together. Tap the right magnet to flip it.','Two north poles push apart. Pull them farther apart and watch the force arrows shrink.','The magnet can line up tiny magnetic regions in steel. That makes the steel act like a temporary magnet.','Wood responds very weakly. Try changing it back to steel at the same distance.'][k],
+ (c,s,g,k)=>science.get('magnets').draw(c,[1,3.51,6.8,8][k],g),
+ (x,y,set,v)=>{if(x>400&&y<320)set(1,v[1]===1?0:1);else set(0,Math.abs(x-400)/31)});
+experiment('sound','Hear a wave',[['Pitch',120,600,300,' Hz'],['Vibration strength',0,100,48,'%']],
+ [['Low',160,45],['High',520,45],['Quiet',300,10]],
+ (f,v)=>'The speaker moves '+f+' times a second. '+(v===0?'With no movement there is silence.':'Follow the gold dot. It moves back and forth as the wave passes. Change pitch to change spacing, or strength to change loudness.'),
+ (c,s,f,v)=>science.get('sound').draw(c,s*.24,f,.82*v/100),
+ (x,y,set)=>{set(0,120+.6*x);set(1,100-y/5)});
+experiment('rainbow','Lift the rainbow',[['Sun height',0,48,20,'°'],['View',0,1,0,i=>i?'One drop':'Sky']],
+ [['Low Sun',5,0],['High Sun',43,0],['Inside',17,1]],
+ (v,k)=>k?'Follow light into the drop. It bends, reflects once, then bends again. Each color leaves in a slightly different direction.':v>=42?'The bow has slipped below the horizon. From level ground you usually cannot see it now. Lower the Sun behind you.':'The top of the bow is about '+(42-v)+' degrees above a flat horizon. Drag up or down to move the bow. The Sun is behind you.',
+ (c,s,v,k)=>k?rainbowDrop(c,4.6+s*.22,v):rainbowSky(c,6+s*.14,v),
+ (x,y,set)=>set(0,(y-82)/7.4));
+
+}
 })();

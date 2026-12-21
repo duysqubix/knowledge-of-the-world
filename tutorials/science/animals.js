@@ -59,9 +59,9 @@ lesson({
  ['A different kind of color','A pigment is a material that absorbs some colors of light. A crystal pattern can change the reflected color just by changing the spacing. Both tricks happen in skin.'],
  ['Can you predict the color?','Where should the crystals move to bring back the green? Look for smaller gaps. Real chameleons have different patterns and a limited range of colors.']
  ],
- draw(c,t,v){
+ draw(c,t,v,manual){
  const cycle=t<4?.5-.46*cos(t*PI):t<7?ease((t-4.8)/1.05)*(1-ease((t-6.25)/.72)):1-ease(t-7);
- const p=clamp(cycle+(v-38)*.014);
+ const p=manual??clamp(cycle+(v-38)*.014);
  const skin=(l,delta=0)=>'hsl('+(128-105*p+delta)+' 74% '+l+'%)';
  c.fillStyle=gradient(c,0,500,'#082332','#154941','#061929');c.fillRect(0,0,800,500);
  for(let i=0;i<26;i++)circle(c,rand(i)*810,rand(91+i)*310,15+rand(3+i)*48,'#b7ffc60b');
@@ -142,7 +142,7 @@ lesson({
  ['Deliver the oxygen','Blood carries oxygen to muscles and other body parts. Another gas, carbon dioxide, makes the return trip. It moves from the blood into water at the gills.'],
  ['What if oxygen runs low?','Turn down the oxygen supply. Fewer bright dots can cross into the blood. A fish can struggle to breathe even with plenty of water around it.']
  ],
- draw(c,t,v){
+ draw(c,t,v,manual){
  water(c,t);
  const pulse=.5+.5*sin(t*TAU*2),amount=round(v*.25);
  for(let i=0;i<12;i++){
@@ -190,7 +190,7 @@ lesson({
  arrow(c,197,350,711,350,'#78e8ff',3);arrow(c,710,428,197,428,'#ff999e',3);
  for(let i=0;i<13;i++)ellipse(c,202+wrap(i/13-t*.65)*498,419+sin(i*4)*7,12,7,'#ff926777',-.2);
  line(c,177,389,736,389,'#d1c4d4',5);
- const co2=t>=6&&t<7;
+ const co2=manual??(t>=6&&t<7);
  for(let i=0;i<(co2?13:amount);i++){
   const f=wrap(t*1.09+i*.38196),x=201+rand(400+i)*491;
   const travel=f<.42?mix(182,x,f/.42):f<.66?x:mix(x,182,(f-.66)/.34);
@@ -214,14 +214,14 @@ lesson({
  ['Grip matters','The beetle had tunnel walls to push against. On a smooth, open floor, the same beetle might slip much sooner. How you test strength changes what you measure.'],
  ['A record with a rule','This was a pulling contest. Carrying something on your back would be a different event. Our gauge compares your chosen tug with one remarkable result, not every beetle’s limit.']
  ],
- draw(c,t,v){
+ draw(c,t,v,manual){
  c.fillStyle=gradient(c,0,500,'#211730','#56372f','#1f1c2d');c.fillRect(0,0,800,500);
  const reading=round(v),ratio=reading/1200,lift=ratio*4;
  for(let i=0;i<290;i++)ellipse(c,800*rand(i),500*rand(i+422),2+rand(i+76)*10,2+rand(i+58)*5,i%4?'#ffeab016':'#150f204f',i);
  box(c,-20,93,551,238,48,'#170f1c','#885636',12);
  for(let i=0;i<58;i++)for(const d of [-1,1])ellipse(c,9*i,212+d*(119+rand(i+7)*7),9,5,'#ba7e4e88',i*.7);
  badge(c,'Tunnel test',144,46,'#ffe2a6');
- const stage=clamp((t-3.9)/1.65),tow=round(1141*stage),reference=t>=3.9&&t<6;
+ const stage=clamp((t-3.9)/1.65),tow=round(1141*stage),reference=!manual&&t>=3.9&&t<6;
  label(c,reference?'Example trial':'Your pull',614,46,23,'#f0e0cb');
  const load=reference?tow:reading,pressure=load/1200,slip=ease((load-1141)/58);
  const x=267+slip*70+sin(t*TAU*3)*pressure*2,y=212;
@@ -365,7 +365,7 @@ lesson({
  ['Matching the sky','Some squid match their belly lights to the faint light from above. Seen from below, the dark outline becomes harder to spot. The lights here are enlarged.'],
  ['One trick, different jobs','An anglerfish can lure dinner. A shrimp can distract a hunter. A squid can hide. The same big idea, making light, solves three different problems.']
  ],
- draw(c,t,v){
+ draw(c,t,v,manual){
  water(c,t,true);
  const pulse=(.83+.17*sin(t*TAU*2))*v/100;
  const scene=(fn,alpha)=>{if(alpha>0){c.save();c.globalAlpha=alpha;fn(c,t,pulse);c.restore()}};
@@ -374,4 +374,36 @@ lesson({
  scene(squid,ease((t-4.8)*3)*(1-ease((t-7.53)*3)));
  badge(c,t<3?'Lure':t<5?'Escape':t<7.7?'Camouflage':'Lure',400,47,'#9ceaff')
  }});
+
+if(typeof experiment==="function"){
+experiment('chameleon','Tune the skin',[['Crystal gaps',0,100,30,'%'],['Magnifier',1,3,1,'×']],
+ [['Close',4,1],['Wider',92,1],['Look inside',52,3]],
+ (gap,z)=>'Drag sideways across the chameleon. '+(gap<42?'Closely packed crystals reflect shorter waves. A layer of yellow pigment helps the skin look green.':'More space between crystals reflects longer waves. Look at the distance between the crests.')+' Zoom in on the crystals to compare.',
+ (c,s,gap,z)=>{
+  science.get('chameleon').draw(c,s*.24,38,gap/100);
+  if(z===1)return;
+  c.save();circle(c,398,213,128,'#12243b','#bcf8ed',4);c.clip();
+  const d=(21+19*gap/100)*z;
+  for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
+   const x=398+d*(i+.5*(j%2)),y=213+47*j,r=9*z;
+   poly(c,[[x-r,y],[x,y-r],[x+r,y],[x,y+r]],'#a1dff6','#fff')
+  }c.restore();badge(c,'Crystal gaps',398,50)
+ },(x,y,set)=>set(0,x/8));
+experiment('fish','Track the gases',[['Oxygen in water',0,100,80,'%'],['Follow',0,1,0,v=>v?'Carbon dioxide':'Oxygen']],
+ [['Fresh water',95,0],['Low oxygen',9,0],['Waste gas',75,1]],
+ (o,g)=>g?'The purple dots travel from blood into water. Carbon dioxide leaves the fish through the same thin gills.':o<20?'There is still water flowing through the mouth. Fewer yellow dots cross into the blood. The fish needs oxygen dissolved in the water.':'Watch one yellow dot travel right with the water, cross the pale line, then turn left with the blood. Try following the gas that travels the other way.',
+ (c,s,o,g)=>science.get('fish').draw(c,s*.32,o,!!g),
+ (x,y,set)=>set(1,y>389?1:0));
+experiment('strength','Test a pull',[['Pull',0,1200,300,'×'],['Model mass',1,10,2,' g']],
+ [['Ten times',10,2],['Record',1141,2],['Beyond',1200,2]],
+ (v,m)=>'For a '+m+' gram model, that pull equals the weight of '+(v*m).toLocaleString('en-US')+' grams. '+(v===1141?'You matched the measured record!':v>1141?'That’s past the measured record for this test.':'Drag along the meter to match the gold mark. Double the model mass. The ratio stays the same.')+' Actual beetles vary.',
+ (c,s,v,m)=>{science.get('strength').draw(c,s*.12,v,true);badge(c,(v*m).toLocaleString('en-US')+' g load',330,345,'#fcda94')},
+ (x,y,set)=>set(0,1200*(x-55)/690));
+experiment('glow','Try a glow',[['Animal',0,2,0,v=>['Anglerfish','Shrimp','Squid'][v]],['Glow',0,100,86,'%']],
+ [['Lure',0,95],['Escape',1,86],['Hide',2,68]],
+ (k,v)=>['A bright lure draws prey close. Dim it and watch the little fish move farther away.','A cloud of glowing material can distract a hunter while the shrimp escapes. See what happens with the light off.','Light from above can reveal a dark outline. Some squid light up their undersides to blend in. Too much light can also give them away.'][k],
+ (c,s,k,v)=>{water(c,s*.16,true);[angler,shrimp,squid][k](c,s*.45,v/100);badge(c,['Lure','Escape','Camouflage'][k],400,47,'#9ceaff')},
+ (x,y,set)=>set(1,100-y/5));
+
+}
 })();
