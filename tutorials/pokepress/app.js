@@ -52,28 +52,6 @@ function tile(c,i,menu=false){
  <span>${menu?c[3]:c[0]}</span></a>`
 }
 const navigation=(inMenu=false)=>`<div class="${inMenu?'chapterList':'route'}">${chapters.map((c,i)=>tile(c,i,inMenu)).join('')}</div>`
-function front(){
- const count=progress.visited.length, resume=count>0&&count<9
- return `<section class="intro">
- <div class="introText">
- <div class="eyebrow"><span class="setBall"></span>Pokémon TCG <span class="rule"></span> English 151</div>
- <h1>How Pokémon<br>cards are <em>made.</em></h1>
- <p>Follow a card from the first sketch to the shop counter. Explore how printers create holographic finishes and how rare cards get into packs.</p>
- </div>
- <div class="gallery">
-  <div class="aura"></div><div class="dust" aria-hidden="true"></div>
-  <div class="spread">${inspect(198,'side left')+inspect(200,'side right')+inspect(199,'center')}
-  ${star(8,13,5,'#e6f7ff')+star(14,9,1.9,'#e9daff')+star(80,4,3.9,'#fff2c0')+star(98,67,4.7,'#e5efff')+star(91,81,1.7,'#fff')+star(8,83,2.2,'#ffdea7')}</div>
-  <div class="hint">${icon('zoom',16)} Select a card to inspect</div>
- </div>
- <div class="introActions">
- <div class="actions"><a href="#chapter-${resume?progress.last:1}" class="primary">${icon('play',17)}${resume?'Resume tour':'Start tour'}</a>
- <a href="#chapter-4" class="secondary">${icon('stars',19)}Holo lab</a></div>
- <div class="time">${icon('time',16)} About 8 minutes <span>·</span> 9 chapters</div>
- </div>
- </section>
- <section class="trail" aria-label="Chapters"><div class="trailTop"><h2>Explore the process</h2><span>${count} of 9 visited</span></div>${navigation()}</section>`
-}
 function openModal(html,cl=''){
  modal.className=cl;$('#inside').innerHTML=html;
  if(!modal.open)modal.showModal()
@@ -85,11 +63,12 @@ function zoom(id){
  <a href="#chapter-2" class="secondary">${icon('rarity',18)}Explore rarity symbols</a>`,'lightbox')
 }
 function go(){
+ stopFactory();
  if(modal.open)modal.close()
  const dest=location.hash.slice(1)
  page=/^chapter-[1-9]$/.test(dest)?Number(dest.split('-')[1]):0
  document.body.className=page?'reading':'cover'
- if(!page){app.innerHTML=dest==='recap'?recap():front();document.title='PokéPress · How Pokémon cards are made'}
+ if(!page){if(dest==='recap')app.innerHTML=recap();else startFactory(dest);document.title='PokéPress · How Pokémon cards are made'}
  else {
   if(!progress.visited.includes(page))progress.visited.push(page)
   progress.last=page;save()
@@ -97,6 +76,7 @@ function go(){
   document.title=ch[3]+' · PokéPress'
   app.style.setProperty('--accent',ch[2])
   app.innerHTML=`<section class="lesson">
+    <a class="factoryReturn" href="#line-${[0,0,5,3,6,7,8,8,10][page-1]}">← Back to the live factory</a>
     <div class="kicker">${icon(ch[1],18)} Chapter ${page} of 9 <span class="rule"></span> ${ch[0]}</div>
     <h1>${ch[3]}</h1>
     <div class="lab" id="lab"></div>
@@ -117,7 +97,7 @@ document.addEventListener('click',e=>{
  if(btn.getAttribute('href')?.startsWith('#')&&modal.open)modal.close()
  const action=btn.dataset.do
  if(action==='close')modal.close()
- if(action==='menu')openModal(`<h2 id="dialogTitle">Chapters</h2>${navigation(true)}<a href="#home" class="secondary">Tour overview</a>`,'contents')
+ if(action==='menu')openModal(`<h2 id="dialogTitle">Chapters</h2>${navigation(true)}<a href="#home" class="secondary">Live factory</a>`,'contents')
  if(action==='sources')openModal(sources(),'sources')
  if(action==='pressRun')pressRun()
  if(action==='example')example(btn.dataset.pic)
