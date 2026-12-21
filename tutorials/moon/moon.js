@@ -275,7 +275,7 @@ $('why').onclick=()=>panel('One Moon, two views',
  '<p><b>Is Earth blocking the light?</b> Usually the Moon passes above or below Earth’s shadow because its orbit tilts. A lunar eclipse happens when it does pass through that shadow.</p>'+
  '<button data-n="2">Try first quarter <span>50% lit →</span></button>');
 $('guide').onclick=()=>panel('Moon explorer',
- '<p>The 3 min tour visits each phase from Earth and space. You can also drag the sky or move the slider. Choose a phase, then fly between views. During a flight the phase stays still. Tap the flight button again to turn around.</p>'+
+ '<a href="../science/transcript.html#moon">Transcript ↗</a><p>The 3 min tour visits each phase from Earth and space. You can also drag the sky or move the slider. Choose a phase, then fly between views. During a flight the phase stays still. Tap the flight button again to turn around.</p>'+
  phases.map(([title],i)=>'<button data-n="'+i+'">'+title+' <span>Day '+(i*29.53/8).toFixed(1)+'</span></button>').join('')+
  '<h3>Try a prediction</h3><p>From space, move the Moon to the side opposite the Sun. How much of its bright half will you see from Earth? Fly down to check.</p>'+
  '<h3>About this model</h3><p>A phase cycle averages 29.53 days. Earth also moves around the Sun, so this takes a little longer than one trip around Earth relative to the stars.</p>'+
@@ -288,6 +288,13 @@ document.onclick=e=>{
  const b=e.target.closest('[data-n]');if(!b)return;
  if(dialog.open)dialog.close();navigate(+b.dataset.n);save()
 };
+const narration=createNarrator('moon',$('voice'),()=>0,stop,(i,f)=>{
+ const local=f*23;
+ phase=goal=i+smooth((local-18)/5);
+ destination=+(local>=5&&local<14);
+ flight=reduced?destination:clamp((local-5)/3)-clamp((local-14)/3);
+ dirty=true
+});
 function loop(now){
  requestAnimationFrame(loop);
  const dt=previous?min(.11,(now-previous)/1000):0;previous=now;
@@ -303,7 +310,7 @@ function loop(now){
   if(elapsed>=184){stop();save()}
  }else if(playing){phase=goal=(goal+dt*speed*.31)%8;dirty=true}
  else if(phase!==goal){phase=Math.abs(goal-phase)<.0001?goal:mix(phase,goal,-Math.expm1(-dt/.049));dirty=true}
- if(!guided&&flight!==destination){
+ if(!guided&&!narration.active&&flight!==destination){
   flight=clamp(flight+(destination?1:-1)*dt/2.8);dirty=true
  }
  if(dirty){update();render();dirty=false}

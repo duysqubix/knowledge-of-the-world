@@ -76,3 +76,5 @@ footer{bottom:4px;padding:6px 15px 0;left:2%;right:2%}#names{display:none}#track
 @media(max-height:354px){body{min-height:383px;position:relative}}
 @media(max-width:1050px){#actions{gap:6px}#actions button{font-size:.83rem;min-width:0;padding-inline:11px}}
 @media(max-width:360px){#actions button{font-size:.77rem;padding-inline:8px}}
+
+@media(max-width:580px){header strong{display:none}header #voice{margin-left:auto;margin-right:6px}}
