@@ -75,3 +75,4 @@ footer{flex-wrap:wrap}footer #transcript{font-size:.82rem;color:var(--mint)}
  .choices button{font-size:.78rem;padding-inline:10px}
  #message{min-height:126px}#step{padding-right:85px}
 }
+#notice{flex-basis:100%;order:9;margin:4px 0 0;font-size:.78rem;line-height:1.45;color:#91a5c2;text-align:center}

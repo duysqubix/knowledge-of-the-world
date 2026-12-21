@@ -4,7 +4,7 @@ Short, interactive tutorials for curious people. Search the collection by topic 
 
 [Open the interactive library](https://duysqubix.github.io/knowledge-of-the-world/)
 
-[Kids’ science question checklist](QUESTIONS.md) · 20 questions for ages 6–10, organized by subject.
+[Kids’ science question checklist](QUESTIONS.md) · 21 questions for ages 6–10, organized by subject.
 
 ## Why does the Moon change shape?
 
@@ -51,6 +51,8 @@ You can also add a folder and edit the catalog directly. Follow [the contributio
 ## Credits
 
 PokéPress is an independent educational project. Pokémon names, card art and the expansion logo belong to their respective owners. The [tutorial credits](tutorials/pokepress/README.md) list image sources and font licenses. The collection includes no analytics or account system.
+
+[How big is a Minecraft world?](https://duysqubix.github.io/knowledge-of-the-world/tutorials/science/#minecraft) uses original drawings, not game art. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
 
 ## Family reading
 

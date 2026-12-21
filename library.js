@@ -28,12 +28,12 @@ function link(href, label, name) {
 const allTopics=window.TUTORIALS.flatMap(t=>t.slug!=='science'?[t]:t.chapters.map(ch=>{
   const content=science.get(ch.hash);
   return {...t,slug:'science-'+ch.hash,lesson:ch.hash,category:ch.category,title:ch.title,
-    description:content?.steps[0][1]||t.description,keywords:['kids','science',...((content?.steps||[]).flat())],chapters:(content?.steps||[]).map(([title],index)=>({
+    description:content?.steps[0][1]||t.description,notice:content?.notice,keywords:['kids','science',...((content?.steps||[]).flat())],chapters:(content?.steps||[]).map(([title],index)=>({
       title, hash:ch.hash+'/'+(index+1)
     }))}
 }));
 const pathFor=t=>t.lesson?'tutorials/science/index.html#'+t.lesson:'tutorials/'+t.slug+'/index.html';
-const categories=['All','Space','Your Body','Animals','Earth and Weather','Everyday Mysteries','Space & Earth','Manufacturing','World history'];
+const categories=['All','Space','Your Body','Animals','Earth and Weather','Everyday Mysteries','Numbers and Size','Space & Earth','Manufacturing','World history'];
 let category='All';
 const nav=document.querySelector('#categories');
 for(const text of categories){
@@ -124,6 +124,7 @@ function item(tutorial) {
   }
   actions.append(star);
   info.append(meta,h2,el('p','',description),actions);
+  if(tutorial.notice) info.append(el('p','notice',tutorial.notice));
   section.append(cover,info);
   card.append(section);
   if (chapters.length) {

@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
 const $=id=>document.getElementById(id),dialog=$('sheet'),slider=$('timeline'),knob=$('variable');
-const order=['sky','moon','mars','sun','swallow','burp','goosebumps','eyes','chameleon','fish','strength','glow','rain','thunder','volcano','fossil','ice','magnets','sound','rainbow'];
+const order=['sky','moon','mars','sun','swallow','burp','goosebumps','eyes','chameleon','fish','strength','glow','rain','thunder','volcano','fossil','ice','magnets','sound','rainbow','minecraft'];
 const url=id=>id==='moon'?'../moon/index.html':'#'+id;
 const title=id=>id==='moon'?'Why does the Moon change shape?':science.get(id)?.title||'All questions';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,6 +38,7 @@ function init(){
  document.title=data.title+' · Kids’ science';
  $('subject').textContent=data.group+'   /   Kids’ science';
  $('question').textContent=data.title;
+ $('notice').textContent=data.notice||'';$('notice').hidden=!data.notice;
  $('model').setAttribute('aria-label',data.title+' Animated explanation');
  const [name,min,max,initial]=data.control;
  $('parameter').textContent=name;knob.min=min;knob.max=max;knob.step=Number.isInteger(min)&&Number.isInteger(max)&&Number.isInteger(initial)?1:.1;knob.value=initial;adjust();
@@ -100,7 +101,7 @@ function add(tag,txt,href){
  $('body').append(item);return item
 }
 $('list').onclick=()=>{
- panel('All 20 questions');
+ panel('All '+order.length+' questions');
  let group='';
  for(const id of order){
   const category=id==='moon'?'Space':science.get(id)?.group;
@@ -111,6 +112,7 @@ $('list').onclick=()=>{
 $('sources').onclick=()=>{
  panel('Explore the science');
  add('p','These animations simplify size, distance and speed to make the process easier to see. Follow the links to learn more.');
+ if(data.notice)add('p',data.notice);
  for(const [name,href] of data.sources){
   const a=add('a',name+' ↗',href);a.target='_blank';a.rel='noopener noreferrer'
  }

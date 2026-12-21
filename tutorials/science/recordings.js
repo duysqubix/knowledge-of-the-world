@@ -702,6 +702,44 @@ window.recordings = {
    ]
   ]
  },
+ "minecraft": {
+  "title": "How big is a Minecraft world?",
+  "steps": [
+   [
+    "A world of blocks",
+    "Everything in a Minecraft world is built from blocks: the ground, the trees, even the water. Far, far away, the world comes to an end. How many blocks away do you think the edge is?"
+   ],
+   [
+    "One block, one meter",
+    "The game makes every block 1 meter tall, 1 meter wide and 1 meter deep. That’s a little more than 3 feet. A player is 1.8 blocks tall, about as tall as a grown-up. Are you taller than one block?"
+   ],
+   [
+    "A tower to the sky",
+    "Imagine a tower from the deepest bedrock up to the highest spot where you can place a block. It would be 384 blocks tall! That’s even taller than the Eiffel Tower in Paris, which is 330 meters tall."
+   ],
+   [
+    "Counting by tens",
+    "Now lay blocks in a row along the ground. Ten blocks is a bit shorter than a big school bus. A hundred blocks is about as long as a soccer field. Each time we zoom out, the row gets ten times longer."
+   ],
+   [
+    "Add a zero",
+    "A player walks about 4 blocks every second, so 1,000 blocks takes about 4 minutes. Guess how long 10,000 blocks takes. Ten times as far takes ten times as long: about 40 minutes!"
+   ],
+   [
+    "All the way to the border",
+    "Keep adding zeros: 100,000 blocks, then a million, then ten million. About 30 million blocks from the middle, you reach the world border. In the Java Edition of the game, you can’t go any farther."
+   ],
+   [
+    "Bigger than our planet",
+    "From one border to the other, the world is 60 million blocks across. Imagine wrapping that row around Earth like a ribbon. It goes all the way around once, then halfway around again!"
+   ],
+   [
+    "How long is the walk?",
+    "Walking from the middle all the way to the border, without ever stopping, would take about 80 days. That’s more than 11 weeks! Make the player twice as fast. What happens to the number of days?"
+   ]
+  ],
+  "notice": "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft."
+ },
  "moon": {
   "title": "Why does the Moon change shape?",
   "steps": [

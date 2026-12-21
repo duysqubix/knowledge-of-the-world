@@ -3,15 +3,16 @@
  const $=s=>document.querySelector(s),audio=$('audio');
  const key=location.hash.slice(1);
  const id=Object.hasOwn(recordings,key)?key:'sky';
- const {title,steps,times}=recordings[id];
+ const {title,steps,times,notice}=recordings[id];
  const special=['earth','moon','pokepress','religion'].includes(id);
  document.title=title+' · Transcript';
  $('h1').textContent=title;
+ if(notice){const note=document.createElement('p');note.className='notice';note.textContent=notice;$('h1').after(note)}
  $('#lesson').href=special?'../'+id+'/index.html':'index.html#'+id;
  if(times){audio.src=id+'.mp3';
  $('#mp3').href=audio.src;
  $('#mp3').download=id+'-elevenlabs.io.mp3';document.title+=' · elevenlabs.io'}else{audio.remove();$('nav label').remove();$('#mp3').remove();$('.hint').remove()}
- const lines=[title];
+ const lines=notice?[title,notice]:[title];
  const clock=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
  const rows=steps.map(([heading,text],i)=>{
   const row=document.createElement('section'),h=document.createElement('h2'),b=document.createElement('button');

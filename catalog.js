@@ -344,6 +344,11 @@ window.TUTORIALS = [
         "title": "Where do rainbows come from?",
         "hash": "rainbow",
         "category": "Everyday Mysteries"
+      },
+      {
+        "title": "How big is a Minecraft world?",
+        "hash": "minecraft",
+        "category": "Numbers and Size"
       }
     ]
   }

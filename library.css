@@ -115,3 +115,4 @@ footer {color:#9aa8bf;font-size:.86rem;padding:26px 0 40px}
 .transcript:hover{text-decoration:underline}
 .actions .bookmark{margin-left:auto}
 @media(max-width:420px){.actions{gap:6px}.actions .primary{font-size:.85rem;padding-inline:12px}.transcript{font-size:.83rem}.actions .bookmark{width:42px}}
+.info .notice{font-size:.76rem;line-height:1.45;margin:18px 0 0}

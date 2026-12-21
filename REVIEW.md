@@ -24,6 +24,7 @@ Each question has two routes. Watch tells the story. The second tab lets the lea
 | Magnets | Flip one magnet, then substitute wood or steel. |
 | Sound | Compare pitch and vibration strength independently. Playing a tone is optional. |
 | Rainbow | Raise the Sun, lower the bow, then follow light inside a drop. |
+| Minecraft | Scrub the zoom back and forth. Each added zero makes the walk ten times as long. Set 2× in part 8 to halve the days, then compare walking with the Nether shortcut. |
 | Earth | Scrub both directions across the Moon impact and asteroid strike. Check the separate impact replay. |
 | Card factory | Compare the two masks, then cut and pack the sample. The foil moves while the rarity mark stays put. |
 | Religion | Compare the Movement stories and explore what a survey category conceals. |

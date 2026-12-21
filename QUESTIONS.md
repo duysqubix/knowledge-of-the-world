@@ -41,6 +41,12 @@ Add new questions as unchecked items. Check each one after verifying the visuals
 - [x] [What is sound, actually?](https://duysqubix.github.io/knowledge-of-the-world/tutorials/science/#sound)
 - [x] [Where do rainbows come from?](https://duysqubix.github.io/knowledge-of-the-world/tutorials/science/#rainbow)
 
+## Numbers and Size
+
+- [ ] [How big is a Minecraft world?](https://duysqubix.github.io/knowledge-of-the-world/tutorials/science/#minecraft)
+
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+
 ## World history
 
 - [x] [How did religion become so diverse?](https://duysqubix.github.io/knowledge-of-the-world/tutorials/religion/)

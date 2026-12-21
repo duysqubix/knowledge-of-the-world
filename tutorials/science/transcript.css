@@ -24,6 +24,7 @@ h2 button{width:100%;text-align:left;gap:16px;font:inherit}
 time{font:550 .82rem Inter,Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--mint);min-width:40px}
 section p{color:#d3deef;margin:5px 0 0 56px}
 footer{padding:1rem 0 3rem;text-align:center}
+.notice{font-size:.8rem;color:var(--sub);margin:-12px 0 22px}
 @media(max-width:540px){section p{margin-left:0}section{padding:10px 12px 18px}nav a,nav button,label{font-size:.75rem}.player{padding:9px 8px 2px}h2 button{gap:8px}}
 @media print{
  @page{margin:18mm}
@@ -34,4 +35,5 @@ footer{padding:1rem 0 3rem;text-align:center}
  section,section.active{background:none;border:0;padding:0;margin:0 0 14pt;break-inside:avoid}
  h2 button{display:block;min-height:0;font:bold 13pt Arial,sans-serif;color:black}
  section p{margin:4pt 0}footer{padding:0}
+ .notice{color:black;font:9pt/1.4 Georgia,serif;margin:0 0 12pt}
 }
