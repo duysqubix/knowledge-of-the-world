@@ -1,0 +1,43 @@
+name: ElevenLabs narration
+on:
+  workflow_dispatch:
+    inputs:
+      lesson:
+        description: Lesson id
+        default: sky
+        required: true
+      voice:
+        description: ElevenLabs voice ID
+        required: true
+      mode:
+        description: Length
+        type: choice
+        options: [sample, record]
+        default: sample
+permissions:
+  contents: read
+jobs:
+  narrate:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node narrate.mjs
+      - run: node narrate.mjs
+        env:
+          MODE: ${{ inputs.mode }}
+          LESSON: ${{ inputs.lesson }}
+          VOICE_ID: ${{ inputs.voice }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: narration-${{ github.run_id }}
+          path: |
+            sample.mp3
+            tutorials/science/*.mp3
+            tutorials/science/recordings.js
+          retention-days: 7
