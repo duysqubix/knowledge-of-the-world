@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Why does the Moon change shape? · Knowledge of the World</title>
+<meta name="theme-color" content="#060d20">
+<link rel="stylesheet" href="moon.css">
+</head>
+<body>
+<canvas id="sky" aria-label="The Moon viewed from the mountains or from above Earth’s orbit. Drag sideways to change phase."></canvas>
+<header><a href="../../index.html">‹ Library</a><strong>Why the Moon changes shape</strong><button id="guide">Explore</button></header>
+<main>
+<section id="lesson">
+<div id="place">VIEW FROM EARTH</div>
+<h1 id="phase">First quarter</h1>
+<p id="explain"></p>
+<div id="actions"><button id="fly">↑ Fly to space</button><button id="tour">3 min tour</button><button id="why">Why?</button></div>
+</section>
+</main>
+<footer>
+<div class="stats"><canvas id="preview" width="104" height="104" aria-hidden="true"></canvas>
+<div><b id="fraction"></b><span id="age"></span></div>
+<button id="play">▶ Play</button><button id="speed" aria-label="Change speed">1×</button></div>
+<div id="track"><div id="ticks"></div><input id="time" aria-label="Moon phase through one lunar month" type="range" min="0" max="8" step="any" value="2"></div>
+<div id="names"></div>
+</footer>
+<dialog id="panel" aria-labelledby="heading"><form method="dialog"><button aria-label="Close">×</button></form><section id="content"></section></dialog>
+<script src="moon.js"></script>
+</body>
+</html>
