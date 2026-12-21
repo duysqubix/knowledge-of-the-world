@@ -106,3 +106,6 @@ footer {color:#9aa8bf;font-size:.86rem;padding:26px 0 40px}
 .chapters{padding:7px 15px}
 .chapter{font-size:.81rem}
 @media(max-width:740px){#library{grid-template-columns:1fr}.filter{padding:6px 11px;font-size:.77rem;min-height:36px}#categories{gap:6px}.info{padding:20px}.info p{font-size:.9rem}#tasks{font-size:.9rem;padding:0 13px}}
+
+.science-chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center;gap:2px 8px}
+.science-chapters .chapter{display:grid;place-items:center;min-height:44px;line-height:1.35;text-wrap:balance}

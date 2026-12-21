@@ -28,7 +28,9 @@ function link(href, label, name) {
 const allTopics=window.TUTORIALS.flatMap(t=>t.slug!=='science'?[t]:t.chapters.map(ch=>{
   const content=science.get(ch.hash);
   return {...t,slug:'science-'+ch.hash,lesson:ch.hash,category:ch.category,title:ch.title,
-    description:content?.steps[0][1]||t.description,keywords:['kids','science',...((content?.steps||[]).flat())],chapters:[]}
+    description:content?.steps[0][1]||t.description,keywords:['kids','science',...((content?.steps||[]).flat())],chapters:(content?.steps||[]).map(([title],index)=>({
+      title, hash:ch.hash+'/'+(index+1)
+    }))}
 }));
 const pathFor=t=>t.lesson?'tutorials/science/index.html#'+t.lesson:'tutorials/'+t.slug+'/index.html';
 const categories=['All','Space','Your Body','Animals','Earth and Weather','Everyday Mysteries','Space & Earth','Manufacturing'];
@@ -119,10 +121,10 @@ function item(tutorial) {
   section.append(cover,info);
   card.append(section);
   if (chapters.length) {
-    const nav = el('nav','chapters');
+    const nav = el('nav',tutorial.lesson?'chapters science-chapters':'chapters');
     nav.setAttribute('aria-label',title+' chapters');
     for (const chapter of chapters) {
-      const jump = link(path+'#'+chapter.hash,chapter.title,'chapter');
+      const jump = link(path.split('#')[0]+'#'+chapter.hash,chapter.title,'chapter');
       const term = plain(query.value);
       if(term && plain(chapter.title).includes(term)) jump.classList.add('match');
       nav.append(jump);
