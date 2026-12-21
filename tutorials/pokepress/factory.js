@@ -22,7 +22,7 @@ function startFactory(dest){
  let {reverse,raised,cut,inks}=printSettings,spread=0,separate=false;
  document.body.classList.add('mill');
  app.innerHTML=`<section class="line" aria-label="Interactive card factory">
- <div class="lineText"><div class="lineCaption"><small id="lineStep"></small><h1 id="lineTitle"></h1><p id="lineCopy"></p><a class="lineLink" id="more"></a></div>
+ <div class="lineText"><div class="lineCaption"><small id="lineStep"></small> <button id="factoryVoice" style="margin-left:8px;font-size:.82rem;min-height:32px;border:1px solid #617585;border-radius:20px;padding-inline:12px">Listen</button><h1 id="lineTitle"></h1><p id="lineCopy"></p><a class="lineLink" id="more"></a></div>
  <div class="lineTools" id="tools" aria-label="Station controls"></div></div>
  <div class="lineViewport"><canvas id="lineCanvas" tabindex="0" aria-label="Original sample trading card in production. Drag or use the arrow keys to move the light."></canvas></div>
  <div class="linePanel">
@@ -436,6 +436,13 @@ function startFactory(dest){
   if(spread>.002){g.globalAlpha=spread;stackView(light)}
   g.restore()
  }
+ const narration=createNarrator('pokepress',el('factoryVoice'),()=>idx===10?0:idx,
+  ()=>{setPlay(false);separate=false;modes()},
+  (i,f)=>{
+   const edges=[0,.5,1.5,2.5,3.031,4.011,5.5,6.5,7.5,8.5,9.5,10];
+   t=goal=reduce?(edges[i]+edges[i+1])/2:mix(edges[i],edges[i+1],f);
+   sync()
+  });
  sync();station();frame=requestAnimationFrame(render);
- stopFactory=()=>{printSettings={reverse,raised,cut,inks};cancelAnimationFrame(frame);observer.disconnect();stopFactory=()=>{}}
+ stopFactory=()=>{narration.destroy();printSettings={reverse,raised,cut,inks};cancelAnimationFrame(frame);observer.disconnect();stopFactory=()=>{}}
 }

@@ -97,7 +97,7 @@ document.addEventListener('click',e=>{
  if(btn.getAttribute('href')?.startsWith('#')&&modal.open)modal.close()
  const action=btn.dataset.do
  if(action==='close')modal.close()
- if(action==='menu')openModal(`<h2 id="dialogTitle">Chapters</h2>${navigation(true)}<a href="#home" class="secondary">Live factory</a>`,'contents')
+ if(action==='menu')openModal(`<h2 id="dialogTitle">Chapters</h2><a class="secondary" href="../science/transcript.html#pokepress">Factory transcript</a>${navigation(true)}<a href="#home" class="secondary">Live factory</a>`,'contents')
  if(action==='sources')openModal(sources(),'sources')
  if(action==='pressRun')pressRun()
  if(action==='example')example(btn.dataset.pic)
